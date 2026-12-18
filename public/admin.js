@@ -269,14 +269,31 @@
     analyticsPanel.append(el("p", "admin-disclaimer", "Counts are aggregate page loads, not unique people. Backups include enquiry and privacy data and must be handled as confidential records."));
   }
 
-  document.querySelectorAll("[data-tab]").forEach(button => {
-    button.addEventListener("click", () => {
-      document.querySelectorAll("[data-tab]").forEach(tab => {
-        tab.setAttribute("aria-selected", String(tab === button));
-      });
-      ["inquiries", "privacy", "analytics"].forEach(id => {
-        document.getElementById("panel-" + id).classList.toggle("admin-hidden", id !== button.dataset.tab);
-      });
+  const tabs = Array.from(document.querySelectorAll("[data-tab]"));
+
+  function activateTab(selected, moveFocus = false) {
+    tabs.forEach(tab => {
+      const active = tab === selected;
+      tab.setAttribute("aria-selected", String(active));
+      tab.tabIndex = active ? 0 : -1;
+      document.getElementById("panel-" + tab.dataset.tab)
+        .classList.toggle("admin-hidden", !active);
+    });
+    if (moveFocus) selected.focus();
+  }
+
+  tabs.forEach((button, index) => {
+    button.addEventListener("click", () => activateTab(button));
+    button.addEventListener("keydown", event => {
+      let nextIndex;
+      if (event.key === "ArrowRight") nextIndex = (index + 1) % tabs.length;
+      else if (event.key === "ArrowLeft") nextIndex = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === "Home") nextIndex = 0;
+      else if (event.key === "End") nextIndex = tabs.length - 1;
+      else return;
+
+      event.preventDefault();
+      activateTab(tabs[nextIndex], true);
     });
   });
 
