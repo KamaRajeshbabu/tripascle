@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0a0a09">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; upgrade-insecure-requests">
+  <meta name="referrer" content="no-referrer">
+  <title>Owner Inbox — TRIPASCLE</title>
+  <link rel="stylesheet" href="/theme.css"><script src="/admin.js" defer></script>
+  <style>
+    body{background:#0a0a09}.admin-wrap{width:min(1320px,calc(100% - 44px));margin:0 auto;padding:120px 0 80px}.admin-top{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:38px}.admin-title{font-size:clamp(2.6rem,5vw,5.2rem);letter-spacing:-.08em;line-height:.96;font-weight:500;margin:16px 0}.admin-sub{color:#a7a196;max-width:650px}.admin-actions{display:flex;gap:10px;flex-wrap:wrap}.admin-tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin:35px 0 25px}.admin-tab{background:transparent;border:0;border-bottom:2px solid transparent;padding:14px 16px;color:#918b80;font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}.admin-tab[aria-selected="true"]{color:var(--paper);border-color:var(--accent)}.admin-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);margin-bottom:30px}.admin-stat{background:#11110f;padding:22px}.admin-stat small{color:#8c857b;font:9px var(--mono);letter-spacing:.12em;text-transform:uppercase}.admin-stat strong{display:block;font-size:32px;letter-spacing:-.06em;margin-top:14px;font-weight:500}.admin-panel{border:1px solid var(--line);background:#10100e;padding:22px}.admin-list{display:grid;gap:12px}.admin-card{border:1px solid rgba(255,255,255,.1);background:#141310;padding:20px;display:grid;grid-template-columns:1fr auto;gap:18px}.admin-card h3{margin:0 0 6px;font-size:18px;letter-spacing:-.035em;font-weight:500}.admin-card p{margin:4px 0;color:#aba59b;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.admin-meta{font:9px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#827c71}.admin-card-actions{display:flex;flex-direction:column;gap:9px;align-items:flex-end}.admin-select,.admin-button{border:1px solid var(--line);background:#0c0c0a;color:var(--paper);padding:9px 11px;font:10px var(--mono);letter-spacing:.08em}.admin-button{cursor:pointer}.admin-button.danger{border-color:#7b3c2a;color:#f0a184}.admin-button:disabled,.admin-select:disabled{opacity:.5}.admin-message{min-height:24px;color:#aaa49a;font-size:13px;margin:12px 0}.admin-message.error{color:#f28a75}.admin-table{width:100%;border-collapse:collapse;font-size:12px}.admin-table th,.admin-table td{text-align:left;padding:12px;border-bottom:1px solid var(--line);color:#bdb7ad}.admin-table th{font:9px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#817b71}.admin-login{padding:30px;border:1px solid var(--line);max-width:640px;background:#11110f}.admin-hidden{display:none!important}.admin-empty{padding:45px 20px;text-align:center;color:#8c857b}.admin-footer{margin-top:35px;color:#767066;font:9px var(--mono);letter-spacing:.1em;text-transform:uppercase}.admin-a{color:var(--accent);text-decoration:underline}.admin-disclaimer{margin-top:16px;color:#8b857a;font-size:11px;max-width:900px;line-height:1.7}
+    @media(max-width:800px){.admin-top{display:block}.admin-actions{margin-top:22px}.admin-grid{grid-template-columns:repeat(2,1fr)}.admin-card{grid-template-columns:1fr}.admin-card-actions{flex-direction:row;align-items:center;flex-wrap:wrap}.admin-panel{padding:14px}.admin-table{display:block;overflow-x:auto}}
+  </style>
+</head>
+<body>
+  <header class="site-header" data-site-header><div class="nav-shell">
+    <a class="brand" href="/" aria-label="TRIPASCLE home"><span>TRIP</span><span class="a-letter">A</span><span>SCL</span><span class="brand-e" aria-hidden="true"><i></i><i></i><i></i></span></a>
+    <span class="micro" style="color:#a59e92">OWNER OPERATIONS</span>
+    <a class="nav-action" href="/">View website <span class="arrow">↗</span></a>
+  </div></header>
+  <main class="admin-wrap">
+    <div class="admin-top">
+      <div><div class="eyebrow">Restricted workspace / TRIPASCLE</div><h1 class="admin-title">Owner inbox<span style="color:var(--accent)">.</span></h1><p class="admin-sub">Enquiries, privacy requests, aggregate traffic and database backup history. This page shell is public; all data APIs require the project owner or an admin collaborator.</p></div>
+      <div class="admin-actions"><button class="admin-button" id="refresh-button" type="button">Refresh data ↻</button><a class="admin-button" href="/">Back to site ↗</a></div>
+    </div>
+    <section class="admin-login admin-hidden" id="admin-login">
+      <div class="eyebrow">Authentication required</div><h2 style="font-size:25px;letter-spacing:-.05em">Sign in with the TRIPASCLE project owner account.</h2>
+      <p class="admin-sub">The inbox uses the hosting platform's signed identity and role checks. It does not ask you to create or store another password.</p>
+      <a class="button" id="login-link" href="https://hatchable.com/console/login">Continue to secure sign in <span class="arrow">↗</span></a>
+    </section>
+    <section id="admin-app" class="admin-hidden">
+      <div class="admin-grid" id="stats"></div>
+      <div class="admin-tabs" role="tablist" aria-label="Owner inbox sections">
+        <button class="admin-tab" role="tab" aria-selected="true" data-tab="inquiries">Enquiries</button>
+        <button class="admin-tab" role="tab" aria-selected="false" data-tab="privacy">Privacy requests</button>
+        <button class="admin-tab" role="tab" aria-selected="false" data-tab="analytics">Analytics & backups</button>
+      </div>
+      <div class="admin-message" id="admin-message" role="status" aria-live="polite"></div>
+      <section class="admin-panel" id="panel-inquiries"><div class="admin-list" id="inquiries-list"></div></section>
+      <section class="admin-panel admin-hidden" id="panel-privacy"><div class="admin-list" id="privacy-list"></div></section>
+      <section class="admin-panel admin-hidden" id="panel-analytics"><div id="analytics-panel"></div></section>
+    </section>
+    <p class="admin-disclaimer">Data in this inbox may contain personal information. Only authorised operators should access it. Verify the requester's identity through an appropriate channel before completing a deletion or disclosing a copy of personal data. Audit records intentionally exclude email addresses and message content.</p>
+    <div class="admin-footer">TRIPASCLE · PEOPLE · IDEAS · IMPACT · <a class="admin-a" href="/privacy">Privacy notice</a></div>
+  </main>
+</body>
+</html>

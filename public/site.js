@@ -2,19 +2,20 @@
   const header = document.querySelector('[data-site-header]');
   const toggle = document.querySelector('[data-menu-toggle]');
   const menu = document.querySelector('[data-mobile-menu]');
+  const form = document.querySelector('[data-contact-form]');
 
-  const updateHeader = () => {
-    if (header) header.classList.toggle('scrolled', window.scrollY > 24);
+  const closeMenu = () => {
+    if (!menu || !toggle) return;
+    menu.classList.remove('open');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', 'Open navigation');
   };
-  updateHeader();
-  window.addEventListener('scroll', updateHeader, { passive: true });
+
+  if (header) window.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', window.scrollY > 24);
+  }, { passive: true });
 
   if (toggle && menu) {
-    const closeMenu = () => {
-      menu.classList.remove('open');
-      toggle.setAttribute('aria-expanded', 'false');
-      toggle.setAttribute('aria-label', 'Open navigation');
-    };
     toggle.addEventListener('click', () => {
       const open = !menu.classList.contains('open');
       menu.classList.toggle('open', open);
@@ -25,40 +26,48 @@
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape') closeMenu();
     });
-    document.addEventListener('click', event => {
-      if (!menu.contains(event.target) && !toggle.contains(event.target)) closeMenu();
-    });
   }
 
-  const revealItems = document.querySelectorAll('.reveal');
   if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const observer = new IntersectionObserver((entries, instance) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          instance.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -36px 0px' });
-    revealItems.forEach(item => observer.observe(item));
+    const observer = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    }), { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(item => observer.observe(item));
   } else {
-    revealItems.forEach(item => item.classList.add('is-visible'));
+    document.querySelectorAll('.reveal').forEach(item => item.classList.add('is-visible'));
   }
 
   document.querySelectorAll('[data-year]').forEach(node => {
     node.textContent = String(new Date().getFullYear());
   });
 
-  const form = document.querySelector('[data-contact-form]');
+  if (navigator.doNotTrack !== '1') {
+    const path = location.pathname || '/';
+    fetch('/api/analytics/pageview', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ path }),
+      keepalive: true
+    }).catch(() => {});
+  }
+
   if (form) {
     const feedback = form.querySelector('[data-form-feedback]');
-    const submit = form.querySelector('[type="submit"]');
+    const submit = form.querySelector('button[type="submit"]');
+    const topic = new URLSearchParams(location.search).get('topic');
+    if (topic === 'akshara') form.elements.interest.value = 'Product or venture partnership';
+
     form.addEventListener('submit', async event => {
       event.preventDefault();
       if (!form.reportValidity()) return;
-      const values = Object.fromEntries(new FormData(form).entries());
-      const originalLabel = submit.textContent;
+      const data = Object.fromEntries(new FormData(form).entries());
+      data.privacyConsent = form.elements.privacyConsent.checked;
+      data.marketingConsent = form.elements.marketingConsent.checked;
       submit.disabled = true;
+      submit.setAttribute('aria-busy', 'true');
       submit.textContent = 'Sending…';
       feedback.textContent = '';
       feedback.className = 'form-feedback';
@@ -66,19 +75,20 @@
         const response = await fetch('/api/contact', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(values)
+          body: JSON.stringify(data)
         });
-        const result = await response.json().catch(() => ({}));
-        if (!response.ok) throw new Error(result.error || 'Your message could not be sent. Please try again.');
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Please try again.');
         form.reset();
-        feedback.textContent = 'Thank you. Your enquiry has been received.';
+        feedback.textContent = 'Thank you. Your enquiry has been received. Reference: ' + result.reference;
         feedback.classList.add('success');
       } catch (error) {
         feedback.textContent = error.message || 'Something went wrong. Please try again.';
         feedback.classList.add('error');
       } finally {
         submit.disabled = false;
-        submit.textContent = originalLabel;
+        submit.removeAttribute('aria-busy');
+        submit.textContent = 'Send enquiry ↗';
       }
     });
   }

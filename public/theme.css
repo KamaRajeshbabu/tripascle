@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Sora:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&family=Archivo:wght@300;400;500;600;700;800&display=swap');
 
 :root{
   --ink:#0a0a09;
@@ -15,7 +15,7 @@
   --accent-dark:#c94c16;
   --sand:#c9bca7;
   --serif:'Instrument Serif', Georgia, serif;
-  --sans:'Sora', 'Helvetica Neue', sans-serif;
+  --sans:'Archivo', 'Helvetica Neue', sans-serif;
   --mono:'IBM Plex Mono', monospace;
   --max:1320px;
   --gutter:clamp(22px,5.2vw,84px);

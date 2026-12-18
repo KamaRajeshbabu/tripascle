@@ -1,0 +1,4 @@
+# Scheduled encrypted-at-rest database exports are stored in the project's private object storage.
+[[cron]]
+path = "/api/jobs/daily-backup"
+schedule = "0 21 * * *"
