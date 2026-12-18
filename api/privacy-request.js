@@ -17,8 +17,9 @@ export default async function (req, res) {
   const requestType = clean(body.requestType, 30);
   const details = clean(body.details, 3000);
 
-  if (!name || !email || !["access", "correction", "deletion", "withdraw_consent"].includes(requestType)) {
-    return res.status(400).json({ error: "Provide your name, a valid email address and a request type." });
+  const acknowledged = body.requestAcknowledgement === true || body.requestAcknowledgement === "on";
+  if (!name || !email || !["access", "correction", "deletion", "withdraw_consent"].includes(requestType) || !acknowledged) {
+    return res.status(400).json({ error: "Provide your name, a valid email address, a request type and confirm that you are authorised to make this request." });
   }
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).json({ error: "Enter a valid email address." });
