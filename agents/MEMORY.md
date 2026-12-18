@@ -1,7 +1,7 @@
 # TRIPASCLE Engineering Memory
 
 - Project ID: proj_nlXSPJNSzWXU; slug: tripascle-people; owner role.
-- Latest deployment: v14.
+- Code-bearing audit repairs were verified in v14; later deployments may only synchronize documentation. Check Hatchable deployment history for the current version.
 - Public URL: https://tripascle-people.hatchable.site. Visibility remains Personal/private. Owner must change it in Hatchable project Settings > Sharing to permit permanent anonymous access.
 - Product: static-first corporate and lead-generation website; not a customer-account SaaS.
 - Platform: Hatchable V8 API isolates, static public HTML/CSS/JS, catch-all 404, PostgreSQL via Hatchable SDK, private object storage and scheduled daily export.

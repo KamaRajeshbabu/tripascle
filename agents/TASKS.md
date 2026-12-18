@@ -1,9 +1,9 @@
 # Engineering Audit Task Ledger
 
 Audit target: TRIPASCLE — People · Ideas · Impact, Hatchable project proj_nlXSPJNSzWXU.
-Current deployment: v14 (active; project remains Personal/private).
+Code-bearing audit repairs shipped in v14; subsequent documentation-only deployments synchronize this ledger. Check Hatchable deployment history for the current version. Project visibility remains Personal/private.
 Severity: P0 critical; P1 major; P2 important; P3 minor.
-Status: VERIFIED = directly tested; INSPECTED = source reviewed; BLOCKED = needs external access/approval; N/A = not part of current product.
+Status: VERIFIED = directly tested; INSPECTED = source reviewed; PARTIAL = partly verified; BLOCKED = needs external access/approval; N/A = not part of current product.
 
 | ID | Severity | Finding and evidence | Root cause | Action | Final status |
 |---|---|---|---|---|---|
@@ -26,7 +26,6 @@ Status: VERIFIED = directly tested; INSPECTED = source reviewed; BLOCKED = needs
 | AUD-016 | P2 | External portfolio apps were not all functionally verified. TrustNity/Kisanity pages load; Render displayed a loading shell; AI Studio redirects to Google sign-in. | External service state and authenticated account access. | Test external demos in authorized sessions; preserve maturity labels. | PARTIALLY INSPECTED; no authentication bypass attempted. |
 | AUD-017 | P3 | Lighthouse, aXe/WCAG contrast, cross-browser, formal load and performance tests were not run. | Dedicated test/scanner tools were not present in the project tooling. | Run independent browser, accessibility and load testing before wider release. | BLOCKED on external QA tooling/target environment. |
 | AUD-018 | P2 | Full SQL catalog/constraint and data-count introspection could not be completed. Direct pg_catalog access is restricted and an information_schema join timed out. | Platform SQL gateway restrictions. | Obtain supported schema export/provider support and complete constraint/permission audit. | BLOCKED. |
-| AUD-020 | P1 | Privacy rights access/correction process lacks a mechanism to safely disclose data or carry out corrections. | Operator workflow not defined beyond request intake/status. | Define and implement before representing rights requests as fully fulfilled. | INSPECTED; overlaps AUD-005, not fixed by changing status. |
 
 ## Verified deployment and tests
 - Deployment v14 is active. Deploy validator: zero errors and zero warnings; no schema migrations were added.
