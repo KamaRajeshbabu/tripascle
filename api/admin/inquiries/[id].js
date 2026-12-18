@@ -1,7 +1,7 @@
 import { db } from "hatchable";
 
 export const access = "admin";
-export const methods = ["PATCH", "DELETE"];
+export const methods = ["PATCH", "PUT", "DELETE"];
 
 export default async function (req, res) {
   setHeaders(res);
@@ -9,7 +9,7 @@ export default async function (req, res) {
   if (!isUuid(id)) return res.status(404).json({ error: "Enquiry not found." });
 
   try {
-    if (req.method === "PATCH") {
+    if (req.method === "PATCH" || req.method === "PUT") {
       const status = req.body?.status;
       if (!["new", "in_progress", "resolved"].includes(status)) {
         return res.status(400).json({ error: "Choose a valid enquiry status." });
