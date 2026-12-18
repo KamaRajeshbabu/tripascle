@@ -197,8 +197,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .form-feedback.error{color:#f28a75}
 .honeypot{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}
 .legal-line{font-size:10px;color:#77736a;grid-column:1/-1;margin:0}
-.reveal{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
-.reveal.is-visible{opacity:1;transform:none}
+.reveal{opacity:1;transform:none}
+.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.js .reveal.is-visible{opacity:1;transform:none}
 .delay-1{transition-delay:90ms}.delay-2{transition-delay:180ms}.delay-3{transition-delay:270ms}
 @media(max-width:1000px){
   .hero{min-height:auto;padding-top:175px;padding-bottom:100px}.hero-grid{grid-template-columns:1fr .72fr;gap:2vw}.hero-art{min-height:390px}.section-heading{gap:35px}.capability-row{grid-template-columns:50px 1fr 1fr 20px}.work-grid{grid-template-columns:repeat(2,1fr)}.team-grid{grid-template-columns:repeat(2,1fr)}
@@ -210,7 +211,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   .team-grid{grid-template-columns:1fr}.hero-actions .button{width:100%}.portfolio-chip{padding:17px 13px}.portfolio-chip strong{font-size:18px}
 }
 @media(prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}.reveal{opacity:1;transform:none;transition:none}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  html{scroll-behavior:auto}.reveal,.js .reveal{opacity:1;transform:none;transition:none}*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
 /* Hero symbol contrast correction */

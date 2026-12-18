@@ -1,4 +1,6 @@
 (() => {
+  // Progressive enhancement: content remains visible if this script is unavailable.
+  document.documentElement.classList.add('js');
   const header = document.querySelector('[data-site-header]');
   const toggle = document.querySelector('[data-menu-toggle]');
   const menu = document.querySelector('[data-mobile-menu]');
