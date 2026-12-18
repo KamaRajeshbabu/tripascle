@@ -214,3 +214,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 
 /* Hero symbol contrast correction */
 .hero-art .art-core svg path:nth-of-type(3){fill:var(--accent)}
+
+
+/* The geometric mark uses open outlines; only its central triangle is filled. */
+.hero-art .art-core svg path:not(:nth-of-type(3)){fill:none}
