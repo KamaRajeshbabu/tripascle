@@ -1,0 +1,1 @@
+CREATE INDEX contact_inquiries_email_created_at_idx ON contact_inquiries (email, created_at DESC)
