@@ -563,7 +563,16 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .hero-blueprint .hero-signature{margin-top:26px}
   .mobile-find-trigger{min-height:50px}
 }
-@media(max-width:440px){.hero-blueprint .hero-actions .button{width:100%;justify-content:space-between}.command-dialog-head{padding-inline:16px}.command-dialog-foot{font-size:8px}}
+@media(max-width:440px){
+  .hero-blueprint{padding:48px 0 28px}
+  .hero-blueprint .display{font-size:clamp(2.45rem,10.2vw,2.75rem)}
+  .hero-blueprint .hero-signature{margin-top:16px}
+  .hero-blueprint .hero-art{min-height:196px}
+  .hero-blueprint .art-core{width:144px}
+  .hero-blueprint .hero-actions .button{width:100%;justify-content:space-between}
+  .command-dialog-head{padding-inline:16px}
+  .command-dialog-foot{font-size:8px}
+}
 
 /* Responsive finish: intentional hierarchy, balanced hero and uncluttered find navigation. */
 @media (min-width:981px) and (max-width:1180px){
