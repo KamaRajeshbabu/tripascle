@@ -43,7 +43,8 @@ Use hierarchy and line length before font size. Avoid making every heading overs
 - Mineral-paper hero and content surfaces; selected dark evergreen editorial sections.
 - Terracotta primary actions; restrained outlined secondary actions.
 - Product maturity always appears as readable text, not colour alone.
-- The founder portrait and brand assets already in public/ are the current project assets. Replace only with newly supplied, approved source assets; do not generate synthetic founder or team photography.
+- Shared responsive corner system: `--radius-card: clamp(24px, 2.5vw, 36px)`, `--radius-panel: clamp(20px, 2vw, 30px)`, `--radius-subpanel: 18px`, `--radius-field: 16px`, pill controls/chips at `999px`, and `--radius-dialog: clamp(24px, 2.2vw, 32px)`. Do not introduce arbitrary hard-coded radii for component surfaces; circles remain intentional 50% geometry.
+- The homepage is intentionally portrait-free; the approved founder portrait remains on the Studio profile only. Replace it only with a newly supplied, approved source asset; do not generate synthetic founder or team photography.
 - Reveal transitions remain progressive enhancement; content is visible if JavaScript fails.
 - Respect prefers-reduced-motion.
 - Contact and data-rights form names, consent semantics and API contracts are stable; visual changes must not rename them.
@@ -65,4 +66,4 @@ Use hierarchy and line length before font size. Avoid making every heading overs
 - Formal WCAG contrast and independent assistive-technology review remain required before claiming conformance.
 
 ## Asset provenance
-Current project assets include public/brand-mark.svg, public/brand-wordmark.webp and public/founder-rajeshbabu.webp. Original source files, assignment/consent records and some licence evidence are not included. Confirm provenance and rights before commercial launch.
+Current project assets include public/brand-mark.svg, public/brand-wordmark.webp and public/founder-rajeshbabu.webp (Studio profile use only; intentionally absent from the homepage). Original source files, assignment/consent records and some licence evidence are not included. Confirm provenance and rights before commercial launch.
