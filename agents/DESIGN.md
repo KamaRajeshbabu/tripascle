@@ -38,9 +38,9 @@ Use hierarchy and line length before font size. Avoid making every heading overs
 - Mobile layouts must be deliberately recomposed, not merely stacked.
 
 ## Components and behaviour
-- Evergreen sticky header with approved wordmark.
-- Mineral-paper hero and content surfaces; selected dark evergreen editorial sections.
-- Terracotta primary actions; restrained outlined secondary actions.
+- Obsidian sticky, translucent header with the approved wordmark. On wide screens, Find is a clearly labelled utility action; on tablet and mobile, it lives as the first row in the navigation drawer so it does not compete with the menu control.
+- Obsidian hero and content canvas, with raised charcoal surfaces for grouped content and deliberate section contrast.
+- Terracotta primary actions and restrained outlined secondary actions, using the shared control-radius token consistently.
 - Product maturity always appears as readable text, not colour alone.
 - Shared responsive corner system: `--radius-card: clamp(24px, 2.5vw, 36px)`, `--radius-panel: clamp(20px, 2vw, 30px)`, `--radius-subpanel: 18px`, `--radius-field: 16px`, pill controls/chips at `999px`, and `--radius-dialog: clamp(24px, 2.2vw, 32px)`. Do not introduce arbitrary hard-coded radii for component surfaces; circles remain intentional 50% geometry.
 - The homepage is intentionally portrait-free; the approved founder portrait remains on the Studio profile only. Replace it only with a newly supplied, approved source asset; do not generate synthetic founder or team photography.
