@@ -241,7 +241,7 @@ Testing was restricted to the owner's authorized Hatchable project. No destructi
 5. Perform a non-production restore drill and verify table-level counts/constraints before claiming recoverability.
 6. Reconcile privacy notice, provider/subprocessor inventory, deletion/backups/mail retention, legal entity and contact details with evidence and qualified legal review.
 
-### P2 — controlled in-scope engineering (implemented in v25 draft; awaiting final deploy)
+### P2 — controlled in-scope engineering (implemented in v25 live)
 1. Fixed the sticky-header override: 76px → 68px desktop and 68px → 64px mobile.
 2. Centralized 140ms/220ms/650ms motion durations, easing and reveal stagger tokens.
 3. Raised frequent navigation, command, stage-filter and owner inbox controls to 44px minimum where practical.
@@ -262,6 +262,6 @@ Testing was restricted to the owner's authorized Hatchable project. No destructi
 ## Change governance
 
 - Phase 0–4 discovery and threat assessment were completed read-only and recorded before implementation. No database schema, customer data, owner settings, external services or credentials were changed.
-- The v25 draft contains only the assessed P2/P3 changes listed above; the per-email quota CTEs were additionally validated against the live partial unique indexes using EXPLAIN, and the advisory-lock transaction was exercised with read-only statements. v24 remains the live rollback checkpoint until v25 passes final validation and deploy.
+- v25 is live. The per-email quota CTEs were validated against the deployed partial unique indexes using EXPLAIN, and the advisory-lock transaction was exercised with read-only statements. v24 remains available as the prior deployment checkpoint.
 - Run `dry_run_deploy`, browser regressions at mobile/tablet/desktop, route access tests and error-log review before each deployment.
 - Do not report public availability, WAF/IP protection, restore readiness, Turnstile protection, notification delivery, legal compliance or Core Web Vitals as complete until the relevant external configuration or test evidence exists.

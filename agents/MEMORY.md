@@ -1,7 +1,7 @@
 # TRIPASCLE Engineering Memory
 
 - Project ID: `proj_nlXSPJNSzWXU`; slug: `tripascle-people`; canonical URL: https://tripascle-people.hatchable.site.
-- Current live deployment at assessment start: v24. v25 is the current draft remediation candidate until the next deploy is confirmed.
+- Current live deployment: v25 (deployed 20 December 2026). v24 is the prior rollback checkpoint.
 - Visibility is Personal/private. The owner must change Hatchable project Settings → Sharing → Public before permanent anonymous access. Preview URLs expire and are not public release URLs.
 - Product is a static-first corporate/venture-studio website with a small owner-operated enquiry and privacy inbox; it is not a customer-account SaaS.
 - Platform: Hatchable V8 API isolates, static HTML/CSS/JS, dynamic catch-all 404, PostgreSQL via Hatchable SDK, private object storage, scheduled jobs and collaborator identity.

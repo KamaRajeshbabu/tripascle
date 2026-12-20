@@ -165,26 +165,53 @@
   const commandButtons = Array.from(document.querySelectorAll("[data-command-open]"));
   if (commandButtons.length && document.body) {
     const destinations = [
-      ["Capabilities", "/#capabilities", "Client engineering"],
-      ["Venture portfolio", "/work", "Products and initiatives"],
-      ["TRIPASCLE OS", "/#architecture", "Internal R&D roadmap"],
-      ["Studio and founder", "/studio", "Company and working principles"],
-      ["Start a conversation", "/contact", "Project enquiry"],
-      ["Privacy notice", "/privacy", "Data and privacy"],
+      ["Home", "/", "Company overview"],
+      ["Capabilities", "/#capabilities", "Home · Software, applied AI, GIS and automation"],
+      ["Venture portfolio", "/#ventures", "Home · Products and initiatives"],
+      ["Product portfolio", "/work#venture-grid", "Work · Product stages and briefs"],
+      ["NOAH", "/work#noah", "Work · Personal and business intelligence"],
+      ["ORIGIN", "/work#origin", "Work · Workforce and business operations"],
+      ["ROADNITY", "/work#roadnity", "Work · Infrastructure and GIS intelligence"],
+      ["AKSHARA", "/work#akshara", "Work · Telugu reading and literacy"],
+      ["TRUSTNITY", "/work#trustnity", "Work · Pickup-first food commerce"],
+      ["KISANITY", "/work#kisanity", "Work · Agricultural market access"],
+      ["TEJVOLT NETWORK", "/work#tejvolt", "Work · EV charging infrastructure"],
+      ["TRIPASCLE OS", "/#architecture", "Home · Internal R&D roadmap"],
+      ["Studio", "/studio", "Company and working principles"],
+      ["Contact", "/contact", "Start a conversation"],
+      ["Privacy notice", "/privacy", "Privacy and data handling"],
+      ["Terms of use", "/terms", "Website terms"],
+      ["Cookie information", "/cookies", "Cookies and similar technologies"],
       ["Your data rights", "/data-rights", "Access, correction or deletion request"]
     ];
     const dialog = document.createElement("dialog");
     dialog.className = "command-dialog";
-    dialog.setAttribute("aria-label", "Quick navigation");
+    dialog.setAttribute("aria-label", "Find a page or section");
+    const head = document.createElement("div");
+    head.className = "command-dialog-head";
+    const headLabel = document.createElement("span");
+    headLabel.textContent = "QUICK FIND";
+    const closeHint = document.createElement("kbd");
+    closeHint.textContent = "ESC TO CLOSE";
+    head.append(headLabel, closeHint);
     const input = document.createElement("input");
     input.className = "command-search";
     input.type = "search";
-    input.placeholder = "Find a page or section…";
-    input.setAttribute("aria-label", "Search navigation");
+    input.placeholder = "Find a page, product or section…";
+    input.setAttribute("aria-label", "Find a page, product or section");
+    input.setAttribute("autocomplete", "off");
+    input.setAttribute("spellcheck", "false");
     const list = document.createElement("div");
     list.className = "command-items";
     list.setAttribute("role", "listbox");
-    dialog.append(input, list);
+    const foot = document.createElement("div");
+    foot.className = "command-dialog-foot";
+    const navigateHint = document.createElement("span");
+    navigateHint.textContent = "↑ ↓ Navigate";
+    const openHint = document.createElement("span");
+    openHint.textContent = "↵ Open";
+    foot.append(navigateHint, openHint);
+    dialog.append(head, input, list, foot);
     document.body.append(dialog);
 
     let selected = 0;
