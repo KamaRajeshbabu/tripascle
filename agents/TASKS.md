@@ -1,7 +1,7 @@
 # Engineering Audit Task Ledger
 
 Audit target: TRIPASCLE — People · Ideas · Impact, Hatchable project proj_nlXSPJNSzWXU.
-Code-bearing audit repairs shipped in v14; subsequent documentation-only deployments synchronize this ledger. Check Hatchable deployment history for the current version. Project visibility remains Personal/private.
+The production-readiness audit baseline was repaired through v14. The v17 release re-art-directed the public site and revised positioning/content/design documentation without changing API handlers, database schema, migrations or records. Project visibility remains Personal/private.
 Severity: P0 critical; P1 major; P2 important; P3 minor.
 Status: VERIFIED = directly tested; INSPECTED = source reviewed; PARTIAL = partly verified; BLOCKED = needs external access/approval; N/A = not part of current product.
 
@@ -28,7 +28,7 @@ Status: VERIFIED = directly tested; INSPECTED = source reviewed; PARTIAL = partl
 | AUD-018 | P2 | Full SQL catalog/constraint and data-count introspection could not be completed. Direct pg_catalog access is restricted and an information_schema join timed out. | Platform SQL gateway restrictions. | Obtain supported schema export/provider support and complete constraint/permission audit. | BLOCKED. |
 
 ## Verified deployment and tests
-- Deployment v14 is active. Deploy validator: zero errors and zero warnings; no schema migrations were added.
+- Deployment v17 is active. Deploy validator: zero errors and zero warnings. The release changed public HTML/CSS and internal design/product documentation; all 12 deployed functions, 3 migrations, database schema and existing records were preserved.
 - All 10 anonymous preview routes tested: home, work, studio, contact, privacy, terms, cookies, data-rights, admin shell and a made-up path returning 404.
 - Responsive no-overflow check at 375, 768, 1024 and 1440 pixels on home, work, studio, contact, privacy and admin shell: 24 viewport/page combinations passed.
 - Previously, all nine live preview routes were checked for one h1, missing image alt, unnamed buttons/links and unlabeled form controls; no issues detected. Keyboard mobile menu open/Escape close passed.
@@ -37,7 +37,9 @@ Status: VERIFIED = directly tested; INSPECTED = source reviewed; PARTIAL = partl
 - Unknown route: HTTP 404; its CSP, frame-ancestors none, Referrer-Policy, nosniff and HSTS headers were inspected. Static home response also exposed HSTS, Referrer-Policy and nosniff; its HTML includes CSP meta.
 - Post-deploy API negative cases: contact invalid -> 400; cross-origin contact -> 403; contact wrong method -> 405; privacy invalid -> 400; invalid analytics path -> 400; public admin overview -> 401; member admin overview -> 403; public scheduler invocation -> 404.
 - Previous recorded successful flows (prior audit round): contact and privacy submissions -> 201; fourth same-email contact submission -> 429; owner admin API -> 200; scheduler backup -> 200; SHA-256 backup files passed integrity verification. These were not re-created during this audit.
-- Current function inventory: 12 deployed functions; 0 errors in last 24 hours. Error-log query returned zero entries. Backup cron active with 6 runs and 0 errors in prior 7 days.
+- v17 verification: eight anonymous preview routes (home, work, studio, contact, privacy, terms, cookies and data-rights) tested at 375, 768 and 1440 pixels; no horizontal overflow, each route had one h1, and brand/founder images loaded. Mobile menu open/Escape close passed. Contact form retains name, email, interest, message, required privacy consent and separate optional marketing consent.
+- v17 API negative checks: invalid contact -> 400; invalid privacy request -> 400; anonymous admin overview -> 401. Function inventory remains 12 active functions; latest error-log query returned zero entries. Backup cron remains active with 7 runs and 0 errors in prior 7 days.
+- The permanent site remains Personal/private; publish to anonymous visitors only after owner changes Settings > Sharing to Public and then retests the canonical URL.
 - Static scan patterns: no innerHTML/outerHTML/insertAdjacentHTML/document.write/eval/new Function occurrences found in public JavaScript; no common token/private-key marker matches; no Access-Control-Allow-Origin header strings and no remaining data-rights.js references. This is not a full SAST or secret scanner.
 - No live user data or schema was changed in this audit. No restore test or live data deletion was attempted.
 
