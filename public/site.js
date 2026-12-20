@@ -1,97 +1,240 @@
 (() => {
-  // Progressive enhancement: content remains visible if this script is unavailable.
-  document.documentElement.classList.add('js');
-  const header = document.querySelector('[data-site-header]');
-  const toggle = document.querySelector('[data-menu-toggle]');
-  const menu = document.querySelector('[data-mobile-menu]');
-  const form = document.querySelector('[data-contact-form]');
+  document.documentElement.classList.add("js");
+
+  const header = document.querySelector("[data-site-header]");
+  const toggle = document.querySelector("[data-menu-toggle]");
+  const menu = document.querySelector("[data-mobile-menu]");
+  const form = document.querySelector("[data-contact-form]");
 
   const closeMenu = () => {
     if (!menu || !toggle) return;
-    menu.classList.remove('open');
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.setAttribute('aria-label', 'Open navigation');
+    menu.classList.remove("open");
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-label", "Open navigation");
   };
 
-  if (header) window.addEventListener('scroll', () => {
-    header.classList.toggle('scrolled', window.scrollY > 24);
-  }, { passive: true });
+  if (header) {
+    let scrollFrame = 0;
+    window.addEventListener("scroll", () => {
+      if (scrollFrame) return;
+      scrollFrame = requestAnimationFrame(() => {
+        header.classList.toggle("scrolled", window.scrollY > 24);
+        scrollFrame = 0;
+      });
+    }, { passive: true });
+  }
 
   if (toggle && menu) {
-    toggle.addEventListener('click', () => {
-      const open = !menu.classList.contains('open');
-      menu.classList.toggle('open', open);
-      toggle.setAttribute('aria-expanded', String(open));
-      toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
+    toggle.addEventListener("click", () => {
+      const open = !menu.classList.contains("open");
+      menu.classList.toggle("open", open);
+      toggle.setAttribute("aria-expanded", String(open));
+      toggle.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
     });
-    menu.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
-    document.addEventListener('keydown', event => {
-      if (event.key === 'Escape') closeMenu();
-    });
+    menu.querySelectorAll("a").forEach(link => link.addEventListener("click", closeMenu));
   }
 
-  if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const observer = new IntersectionObserver(entries => entries.forEach(entry => {
-      if (entry.isIntersecting) {
-        entry.target.classList.add('is-visible');
-        observer.unobserve(entry.target);
-      }
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add("is-visible");
+      observer.unobserve(entry.target);
     }), { threshold: 0.12 });
-    document.querySelectorAll('.reveal').forEach(item => observer.observe(item));
+    document.querySelectorAll(".reveal").forEach(item => observer.observe(item));
   } else {
-    document.querySelectorAll('.reveal').forEach(item => item.classList.add('is-visible'));
+    document.querySelectorAll(".reveal").forEach(item => item.classList.add("is-visible"));
   }
 
-  document.querySelectorAll('[data-year]').forEach(node => {
+  document.querySelectorAll("[data-year]").forEach(node => {
     node.textContent = String(new Date().getFullYear());
   });
 
-  if (navigator.doNotTrack !== '1') {
-    const path = location.pathname || '/';
-    fetch('/api/analytics/pageview', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ path }),
-      keepalive: true
-    }).catch(() => {});
+  if (navigator.doNotTrack !== "1") {
+    const body = JSON.stringify({ path: location.pathname || "/" });
+    if (navigator.sendBeacon) {
+      let queued = false;
+      try {
+        queued = navigator.sendBeacon("/api/analytics/pageview", new Blob([body], { type: "application/json" }));
+      } catch (_) {}
+      if (!queued) {
+        fetch("/api/analytics/pageview", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true
+        }).catch(() => {});
+      }
+    } else {
+      fetch("/api/analytics/pageview", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body, keepalive: true
+      }).catch(() => {});
+    }
   }
 
-  if (form) {
-    const feedback = form.querySelector('[data-form-feedback]');
-    const submit = form.querySelector('button[type="submit"]');
-    const topic = new URLSearchParams(location.search).get('topic');
-    if (topic === 'akshara') form.elements.interest.value = 'Product or venture partnership';
+  const makeIdempotencyKey = () => {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+    const bytes = new Uint8Array(16);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(bytes);
+    else for (let i = 0; i < bytes.length; i += 1) bytes[i] = (Date.now() + i * 31) & 255;
+    return Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+  };
 
-    form.addEventListener('submit', async event => {
+  if (form) {
+    const feedback = form.querySelector("[data-form-feedback]");
+    const submit = form.querySelector('button[type="submit"]');
+    const topic = new URLSearchParams(location.search).get("topic");
+    let idempotencyKey = makeIdempotencyKey();
+    if (topic === "akshara" && form.elements.interest) {
+      form.elements.interest.value = "AKSHARA — Education & literacy partnership";
+    }
+
+    form.addEventListener("submit", async event => {
       event.preventDefault();
       if (!form.reportValidity()) return;
       const data = Object.fromEntries(new FormData(form).entries());
       data.privacyConsent = form.elements.privacyConsent.checked;
       data.marketingConsent = form.elements.marketingConsent.checked;
+      data.idempotencyKey = idempotencyKey;
+
       submit.disabled = true;
-      submit.setAttribute('aria-busy', 'true');
-      submit.textContent = 'Sending…';
-      feedback.textContent = '';
-      feedback.className = 'form-feedback';
+      submit.setAttribute("aria-busy", "true");
+      submit.textContent = "Sending…";
+      feedback.textContent = "";
+      feedback.className = "form-feedback";
       try {
-        const response = await fetch('/api/contact', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+        const response = await fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify(data)
         });
-        const result = await response.json();
-        if (!response.ok) throw new Error(result.error || 'Please try again.');
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(result.error || "Your enquiry could not be sent. Please retry.");
         form.reset();
-        feedback.textContent = 'Thank you. Your enquiry has been received. Reference: ' + result.reference;
-        feedback.classList.add('success');
+        idempotencyKey = makeIdempotencyKey();
+        feedback.textContent = "Your enquiry has been received. Reference: " + result.reference + ".";
+        feedback.classList.add("success");
       } catch (error) {
-        feedback.textContent = error.message || 'Something went wrong. Please try again.';
-        feedback.classList.add('error');
+        feedback.textContent = error.message || "Something went wrong. Please retry.";
+        feedback.classList.add("error");
       } finally {
         submit.disabled = false;
-        submit.removeAttribute('aria-busy');
-        submit.textContent = 'Send enquiry ↗';
+        submit.removeAttribute("aria-busy");
+        submit.textContent = "Send enquiry ↗";
       }
     });
   }
+
+  const filterButtons = Array.from(document.querySelectorAll("[data-stage-filter]"));
+  const ventureCards = Array.from(document.querySelectorAll("[data-stage]"));
+  const filterStatus = document.querySelector("[data-filter-status]");
+  if (filterButtons.length && ventureCards.length) {
+    const labels = {
+      all: "all portfolio stages",
+      active_build: "active builds",
+      prototype: "prototypes",
+      pilot: "pilot and field-validation work",
+      exploration: "exploration-stage directions"
+    };
+    filterButtons.forEach(button => {
+      button.addEventListener("click", () => {
+        const stage = button.dataset.stageFilter;
+        let visible = 0;
+        filterButtons.forEach(item => item.setAttribute("aria-pressed", String(item === button)));
+        ventureCards.forEach(card => {
+          const show = stage === "all" || card.dataset.stage === stage;
+          card.hidden = !show;
+          if (show) visible += 1;
+        });
+        if (filterStatus) filterStatus.textContent = "Showing " + visible + " portfolio item" + (visible === 1 ? "" : "s") + " in " + labels[stage] + ".";
+      });
+    });
+  }
+
+  const commandButtons = Array.from(document.querySelectorAll("[data-command-open]"));
+  if (commandButtons.length && document.body) {
+    const destinations = [
+      ["Capabilities", "/#capabilities", "Client engineering"],
+      ["Venture portfolio", "/work", "Products and initiatives"],
+      ["TRIPASCLE OS", "/#architecture", "Internal R&D roadmap"],
+      ["Studio and founder", "/studio", "Company and working principles"],
+      ["Start a conversation", "/contact", "Project enquiry"],
+      ["Privacy notice", "/privacy", "Data and privacy"],
+      ["Your data rights", "/data-rights", "Access, correction or deletion request"]
+    ];
+    const dialog = document.createElement("dialog");
+    dialog.className = "command-dialog";
+    dialog.setAttribute("aria-label", "Quick navigation");
+    const input = document.createElement("input");
+    input.className = "command-search";
+    input.type = "search";
+    input.placeholder = "Find a page or section…";
+    input.setAttribute("aria-label", "Search navigation");
+    const list = document.createElement("div");
+    list.className = "command-items";
+    list.setAttribute("role", "listbox");
+    dialog.append(input, list);
+    document.body.append(dialog);
+
+    let selected = 0;
+    let visible = [];
+    const render = () => {
+      const query = input.value.trim().toLowerCase();
+      visible = destinations.filter(item => (item[0] + " " + item[1] + " " + item[2]).toLowerCase().includes(query));
+      selected = Math.min(selected, Math.max(0, visible.length - 1));
+      list.replaceChildren();
+      if (!visible.length) {
+        const empty = document.createElement("div");
+        empty.className = "command-empty";
+        empty.textContent = "No matching destination.";
+        list.append(empty);
+        return;
+      }
+      visible.forEach((item, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "command-item";
+        button.setAttribute("role", "option");
+        button.setAttribute("aria-selected", String(index === selected));
+        const title = document.createElement("span");
+        title.textContent = item[0];
+        const hint = document.createElement("small");
+        hint.textContent = item[2];
+        button.append(title, hint);
+        button.addEventListener("click", () => { window.location.href = item[1]; });
+        list.append(button);
+      });
+    };
+    const openPalette = () => {
+      closeMenu();
+      if (!dialog.open) dialog.showModal();
+      input.value = "";
+      selected = 0;
+      render();
+      input.focus();
+    };
+    commandButtons.forEach(button => button.addEventListener("click", openPalette));
+    document.addEventListener("keydown", event => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        openPalette();
+        return;
+      }
+      if (!dialog.open) {
+        if (event.key === "Escape") closeMenu();
+        return;
+      }
+      if (event.key === "ArrowDown" && visible.length) {
+        event.preventDefault(); selected = (selected + 1) % visible.length; render();
+      } else if (event.key === "ArrowUp" && visible.length) {
+        event.preventDefault(); selected = (selected - 1 + visible.length) % visible.length; render();
+      } else if (event.key === "Enter" && visible.length) {
+        event.preventDefault(); window.location.href = visible[selected][1];
+      }
+    });
+    input.addEventListener("input", () => { selected = 0; render(); });
+    dialog.addEventListener("click", event => {
+      if (event.target === dialog) dialog.close();
+    });
+  }
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape") closeMenu();
+  });
 })();

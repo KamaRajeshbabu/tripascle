@@ -1,7 +1,7 @@
 # Engineering Audit Task Ledger
 
 Audit target: TRIPASCLE — People · Ideas · Impact, Hatchable project proj_nlXSPJNSzWXU.
-The production-readiness audit baseline was repaired through v14. The v17 release re-art-directed the public site and revised positioning/content/design documentation without changing API handlers, database schema, migrations or records. Project visibility remains Personal/private.
+The v18 deployment was the last live baseline before the flagship redesign and corrective release targeted for v19. This release rebuilds the public homepage and portfolio around the three company horizons, applies the Obsidian/Stone/Terracotta system, installs the approved brand wordmark and founder portrait, replaces internal leadership editorial notes, improves privacy consent records and retry handling, adds owner notifications (pending configured recipient), blocks false completion of access/correction requests, and updates the owner inbox. Project visibility remains Personal/private until the owner changes Settings > Sharing.
 Severity: P0 critical; P1 major; P2 important; P3 minor.
 Status: VERIFIED = directly tested; INSPECTED = source reviewed; PARTIAL = partly verified; BLOCKED = needs external access/approval; N/A = not part of current product.
 

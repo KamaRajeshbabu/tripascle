@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0a0a09">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0A0B0D">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; upgrade-insecure-requests">
   <meta name="referrer" content="no-referrer">
   <title>Owner Inbox — TRIPASCLE</title>
@@ -9,11 +9,39 @@
   <style>
     body{background:#0a0a09}.admin-wrap{width:min(1320px,calc(100% - 44px));margin:0 auto;padding:120px 0 80px}.admin-top{display:flex;justify-content:space-between;gap:20px;align-items:end;margin-bottom:38px}.admin-title{font-size:clamp(2.6rem,5vw,5.2rem);letter-spacing:-.08em;line-height:.96;font-weight:500;margin:16px 0}.admin-sub{color:#a7a196;max-width:650px}.admin-actions{display:flex;gap:10px;flex-wrap:wrap}.admin-tabs{display:flex;flex-wrap:wrap;gap:8px;border-bottom:1px solid var(--line);margin:35px 0 25px}.admin-tab{background:transparent;border:0;border-bottom:2px solid transparent;padding:14px 16px;color:#918b80;font:10px var(--mono);letter-spacing:.12em;text-transform:uppercase;cursor:pointer}.admin-tab[aria-selected="true"]{color:var(--paper);border-color:var(--accent)}.admin-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);margin-bottom:30px}.admin-stat{background:#11110f;padding:22px}.admin-stat small{color:#8c857b;font:9px var(--mono);letter-spacing:.12em;text-transform:uppercase}.admin-stat strong{display:block;font-size:32px;letter-spacing:-.06em;margin-top:14px;font-weight:500}.admin-panel{border:1px solid var(--line);background:#10100e;padding:22px}.admin-list{display:grid;gap:12px}.admin-card{border:1px solid rgba(255,255,255,.1);background:#141310;padding:20px;display:grid;grid-template-columns:1fr auto;gap:18px}.admin-card h3{margin:0 0 6px;font-size:18px;letter-spacing:-.035em;font-weight:500}.admin-card p{margin:4px 0;color:#aba59b;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere}.admin-meta{font:9px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#827c71}.admin-card-actions{display:flex;flex-direction:column;gap:9px;align-items:flex-end}.admin-select,.admin-button{border:1px solid var(--line);background:#0c0c0a;color:var(--paper);padding:9px 11px;font:10px var(--mono);letter-spacing:.08em}.admin-button{cursor:pointer}.admin-button.danger{border-color:#7b3c2a;color:#f0a184}.admin-button:disabled,.admin-select:disabled{opacity:.5}.admin-message{min-height:24px;color:#aaa49a;font-size:13px;margin:12px 0}.admin-message.error{color:#f28a75}.admin-table{width:100%;border-collapse:collapse;font-size:12px}.admin-table th,.admin-table td{text-align:left;padding:12px;border-bottom:1px solid var(--line);color:#bdb7ad}.admin-table th{font:9px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:#817b71}.admin-login{padding:30px;border:1px solid var(--line);max-width:640px;background:#11110f}.admin-hidden{display:none!important}.admin-empty{padding:45px 20px;text-align:center;color:#8c857b}.admin-footer{margin-top:35px;color:#767066;font:9px var(--mono);letter-spacing:.1em;text-transform:uppercase}.admin-a{color:var(--accent);text-decoration:underline}.admin-disclaimer{margin-top:16px;color:#8b857a;font-size:11px;max-width:900px;line-height:1.7}
     @media(max-width:800px){.admin-top{display:block}.admin-actions{margin-top:22px}.admin-grid{grid-template-columns:repeat(2,1fr)}.admin-card{grid-template-columns:1fr}.admin-card-actions{flex-direction:row;align-items:center;flex-wrap:wrap}.admin-panel{padding:14px}.admin-table{display:block;overflow-x:auto}}
+
+    :root{color-scheme:dark}
+    body{background:var(--bg-canvas)!important;color:var(--text-primary)!important}
+    .admin-wrap{width:min(1360px,calc(100% - 48px));padding:112px 0 72px}
+    .admin-top{align-items:center;border-bottom:1px solid var(--border-hairline);padding-bottom:24px}
+    .admin-sub{color:var(--text-secondary)!important}
+    .admin-tabs{border-color:var(--border-hairline)}
+    .admin-tab{color:var(--text-secondary)}
+    .admin-tab[aria-selected="true"]{color:var(--text-primary);border-color:var(--accent-terracotta)}
+    .admin-grid{gap:8px;background:transparent}
+    .admin-stat,.admin-panel,.admin-login{background:var(--bg-surface-1);border:1px solid var(--border-hairline);border-radius:var(--radius-card);box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+    .admin-stat small,.admin-meta,.admin-disclaimer,.admin-footer{color:var(--text-muted)}
+    .admin-card{background:var(--bg-surface-2);border:1px solid var(--border-hairline);border-radius:8px;padding:18px;transition:border-color .14s ease-out}
+    .admin-card:focus-visible{outline:2px solid var(--accent-terracotta);outline-offset:3px;border-color:var(--accent-terracotta)}
+    .admin-card:hover{border-color:var(--border-active)}
+    .admin-card h3,.admin-title{color:var(--text-primary)}
+    .admin-card p,.admin-table td{color:var(--text-secondary)}
+    .admin-select,.admin-button{background:var(--bg-surface-2);color:var(--text-primary);border:1px solid var(--border-hairline);border-radius:6px;min-height:36px}
+    .admin-button:hover{border-color:var(--border-active)}
+    .admin-button.danger{border-color:rgba(224,109,68,.45);color:#F08A67}
+    .admin-message{color:var(--text-secondary)}
+    .admin-table th,.admin-table td{border-color:var(--border-hairline)}
+    .admin-table th{color:var(--text-muted)}
+    .admin-empty{color:var(--text-muted)}
+    .admin-disclaimer{line-height:1.7}
+    .admin-a{color:var(--accent-stone)}
+    .command-trigger{margin-left:auto}
+    @media(max-width:800px){.admin-wrap{width:calc(100% - 32px);padding-top:96px}.admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   </style>
 </head>
 <body>
   <header class="site-header" data-site-header><div class="nav-shell">
-    <a class="brand" href="/" aria-label="TRIPASCLE home"><span>TRIP</span><span class="a-letter">A</span><span>SCL</span><span class="brand-e" aria-hidden="true"><i></i><i></i><i></i></span></a>
+    <a class="brand" href="/" aria-label="TRIPASCLE home"><img src="/brand-wordmark.webp" alt="TRIPASCLE" width="360" height="38"></a>
     <span class="micro" style="color:#a59e92">OWNER OPERATIONS</span>
     <a class="nav-action" href="/">View website <span class="arrow">↗</span></a>
   </div></header>

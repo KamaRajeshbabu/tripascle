@@ -13,30 +13,17 @@ export default async function (req, res) {
   const limit = Number.isFinite(limitRaw) ? Math.max(1, Math.min(limitRaw, 100)) : 30;
   const status = typeof req.query?.status === "string" ? req.query.status : "";
 
-  if (status && !STATUSES.has(status)) {
-    return res.status(400).json({ error: "Unknown request status." });
-  }
+  if (status && !STATUSES.has(status)) return res.status(400).json({ error: "Unknown request status." });
 
   try {
+    const columns = "id, name, email, request_type, details, status, created_at, updated_at, identity_verified_at";
     const result = status
-      ? await db.query(
-          "SELECT id, name, email, request_type, details, status, created_at, updated_at FROM privacy_requests WHERE status = $1 ORDER BY created_at DESC LIMIT $2",
-          [status, limit]
-        )
-      : await db.query(
-          "SELECT id, name, email, request_type, details, status, created_at, updated_at FROM privacy_requests ORDER BY created_at DESC LIMIT $1",
-          [limit]
-        );
+      ? await db.query("SELECT " + columns + " FROM privacy_requests WHERE status = $1 ORDER BY created_at DESC LIMIT $2", [status, limit])
+      : await db.query("SELECT " + columns + " FROM privacy_requests ORDER BY created_at DESC LIMIT $1", [limit]);
 
-    return res.json({
-      requests: result.rows,
-      count: result.rows.length,
-      allowed_types: Array.from(TYPES)
-    });
+    return res.json({ requests: result.rows, count: result.rows.length, allowed_types: Array.from(TYPES) });
   } catch (error) {
-    console.error("privacy.admin_list.failed", {
-      message: String(error?.message || "unknown").slice(0, 160)
-    });
+    console.error("privacy.admin_list.failed", { message: String(error?.message || "unknown").slice(0, 160) });
     return res.status(500).json({ error: "Privacy requests are temporarily unavailable." });
   }
 }

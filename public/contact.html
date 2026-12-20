@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#17332d">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0A0B0D">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Contact — TRIPASCLE</title><meta name="description" content="Discuss software engineering, applied AI, geospatial systems, workflow automation or a potential product partnership with TRIPASCLE.">
   <link rel="canonical" href="https://tripascle-people.hatchable.site/contact"><link rel="icon" href="/brand-mark.svg" type="image/svg+xml">
@@ -12,7 +12,7 @@
   <a class="brand" href="/" aria-label="TRIPASCLE home"><img src="/brand-wordmark.webp" alt="TRIPASCLE" width="360" height="38"></a>
   <nav class="nav-links" aria-label="Main navigation"><a class="nav-link" href="/#capabilities">Capabilities</a><a class="nav-link" href="/work">Selected work</a><a class="nav-link" href="/studio">Studio</a></nav>
   <a class="nav-action" href="/contact" aria-current="page">Discuss a project <span class="arrow">↗</span></a>
-  <button class="menu-toggle" type="button" data-menu-toggle aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-menu"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h18M3 17h18"/></svg></button>
+  <button class="command-trigger" type="button" data-command-open aria-label="Open quick navigation">⌘ K</button><button class="menu-toggle" type="button" data-menu-toggle aria-label="Open navigation" aria-expanded="false" aria-controls="mobile-menu"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 7h18M3 17h18"/></svg></button>
   <nav class="mobile-menu" id="mobile-menu" data-mobile-menu aria-label="Mobile navigation"><a href="/#capabilities">Capabilities</a><a href="/work">Selected work</a><a href="/studio">Studio</a><a href="/contact">Discuss a project ↗</a></nav>
 </div></header>
 <main>
@@ -23,11 +23,11 @@
       <div class="field"><label for="name">Your name *</label><input id="name" name="name" type="text" autocomplete="name" placeholder="Name" maxlength="120" required></div>
       <div class="field"><label for="email">Work email *</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" maxlength="254" required></div>
       <div class="field"><label for="organization">Organisation</label><input id="organization" name="organization" type="text" autocomplete="organization" placeholder="Company or team" maxlength="160"></div>
-      <div class="field"><label for="interest">Area of interest *</label><select id="interest" name="interest" required><option value="">Choose an area</option><option>AI & agentic systems</option><option>Software & product engineering</option><option>Data, GIS & operational intelligence</option><option>Automation & digital transformation</option><option>Product or venture partnership</option><option>Other</option></select></div>
+      <div class="field"><label for="interest">Area of interest *</label><select id="interest" name="interest" required><option value="">Choose an area</option><option>AI & agentic systems</option><option>Software & product engineering</option><option>Data, GIS & operational intelligence</option><option>Automation & digital transformation</option><option>Product or venture partnership</option><option value="AKSHARA — Education & literacy partnership">AKSHARA — Education & literacy partnership</option><option>Other</option></select></div>
       <div class="field full"><label for="message">What are you trying to achieve? *</label><textarea id="message" name="message" placeholder="A little context about the challenge, users, constraints or opportunity…" minlength="12" maxlength="5000" required></textarea></div>
       <div class="honeypot" aria-hidden="true"><label for="website">Leave this field empty</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
       <div class="consent-block">
-        <label class="consent-option"><input type="checkbox" name="privacyConsent" required><span>I have read the <a href="/privacy" target="_blank" rel="noopener">Privacy Notice</a> and agree that TRIPASCLE may use my details to respond to this enquiry. *</span></label>
+        <label class="consent-option"><input type="checkbox" name="privacyConsent" required><span>I have read the <a href="/privacy" target="_blank" rel="noopener">Privacy Notice (v2026-12-20)</a> and agree that TRIPASCLE may use my details to respond to this enquiry. *</span></label>
         <label class="consent-option"><input type="checkbox" name="marketingConsent"><span>I would also like to receive occasional product and company updates. This is optional and can be withdrawn at any time.</span></label>
       </div>
       <p class="legal-line">Please do not include passwords, payment details or sensitive personal information in this form.</p>

@@ -108,6 +108,7 @@
 
     state.inquiries.forEach(item => {
       const card = el("article", "admin-card");
+      card.tabIndex = 0;
       const content = el("div");
       content.append(el("div", "admin-meta", (item.interest || "General") + " · " + new Date(item.created_at).toLocaleString()));
       content.append(el("h3", "", item.name || "Unnamed"));
@@ -164,22 +165,39 @@
 
     state.privacy.forEach(item => {
       const card = el("article", "admin-card");
+      card.tabIndex = 0;
       const content = el("div");
       content.append(el("div", "admin-meta", item.request_type + " · " + new Date(item.created_at).toLocaleString()));
       content.append(el("h3", "", item.name || "Requester"));
       content.append(el("p", "", item.email || ""));
       if (item.details) content.append(el("p", "", item.details));
       content.append(el("div", "admin-meta", "Current status: " + item.status));
+      if (item.identity_verified_at) {
+        content.append(el("div", "admin-meta", "Identity verification acknowledged: " + new Date(item.identity_verified_at).toLocaleString()));
+      }
+      const needsFulfilment = ["access", "correction"].includes(item.request_type);
+      if (needsFulfilment) {
+        content.append(el("p", "admin-disclaimer", item.request_type === "access"
+          ? "This request stays open until a secure export and response-delivery workflow is available. Do not mark it completed."
+          : "This request stays open until the correction is applied and the response is recorded. Do not mark it completed."));
+      }
 
       const actions = el("div", "admin-card-actions");
-      const status = selectOptions([
-        ["new", "New"], ["verifying", "Verifying"], ["in_progress", "In progress"],
-        ["completed", "Completed"], ["rejected", "Rejected"]
-      ], item.status, "Privacy request status");
+      const options = [["new", "New"], ["verifying", "Verifying"], ["in_progress", "In progress"]];
+      if (!needsFulfilment) options.push(["completed", "Completed"]);
+      if (needsFulfilment && item.status === "completed") {
+        content.append(el("p", "admin-disclaimer", "Legacy record is marked completed. Re-review the evidence; the current system cannot fulfil this request type."));
+      }
+      options.push(["rejected", "Rejected"]);
+      const status = selectOptions(options, item.status, "Privacy request status");
       status.addEventListener("change", async () => {
-        if (item.request_type === "deletion" && status.value === "completed") {
-          const verified = window.confirm("Only continue after you have independently verified that the requester controls this email address. This will permanently delete matching contact enquiries and redact this request. Have you verified the requester?");
-          if (!verified) {
+        let identityVerified = false;
+        if (status.value === "completed" && ["deletion", "withdraw_consent"].includes(item.request_type)) {
+          const action = item.request_type === "deletion"
+            ? "This will permanently delete matching contact enquiry records and redact this request. Backup copies expire separately under the 30-day retention cycle."
+            : "This will withdraw the matching email address from marketing consent records.";
+          identityVerified = window.confirm("Before continuing, independently verify the requester through an appropriate channel. " + action + " Confirm that identity verification has been completed.");
+          if (!identityVerified) {
             status.value = item.status;
             return;
           }
@@ -188,10 +206,12 @@
         try {
           const result = await request("/api/admin/privacy-requests/" + encodeURIComponent(item.id), {
             method: "PATCH",
-            body: JSON.stringify({ status: status.value })
+            body: JSON.stringify({ status: status.value, identityVerified })
           });
           if (result.redacted) {
-            showMessage("Deletion processed. " + (result.deletedEnquiries || 0) + " enquiry records removed and the request redacted.");
+            showMessage("Primary enquiry records removed (" + (result.deletedEnquiries || 0) + "); request redacted. Backup copies remain subject to scheduled expiry.");
+          } else if (result.updatedEnquiries !== undefined) {
+            showMessage("Marketing consent withdrawn for " + result.updatedEnquiries + " enquiry record(s).");
           } else {
             showMessage("Privacy request status updated.");
           }
@@ -295,6 +315,24 @@
       event.preventDefault();
       activateTab(tabs[nextIndex], true);
     });
+  });
+
+  document.addEventListener("keydown", event => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+    if (!["j", "k", "J", "K"].includes(event.key)) return;
+    const target = event.target;
+    if (target instanceof HTMLElement && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT", "BUTTON"].includes(target.tagName))) return;
+    const panel = document.querySelector(".admin-panel:not(.admin-hidden)");
+    if (!panel) return;
+    const cards = Array.from(panel.querySelectorAll(".admin-card[tabindex='0']"));
+    if (!cards.length) return;
+    const activeCard = document.activeElement?.closest?.(".admin-card");
+    const index = cards.indexOf(activeCard);
+    const next = event.key.toLowerCase() === "j"
+      ? (index < 0 ? 0 : Math.min(cards.length - 1, index + 1))
+      : (index < 0 ? cards.length - 1 : Math.max(0, index - 1));
+    event.preventDefault();
+    cards[next].focus();
   });
 
   document.getElementById("refresh-button").addEventListener("click", load);

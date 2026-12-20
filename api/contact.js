@@ -1,19 +1,17 @@
-import { db } from "hatchable";
+import { db, email as mailer, config } from "hatchable";
 
 export const access = "public";
 export const methods = ["POST"];
 
-const NOTICE_VERSION = "2026-12-19";
+const NOTICE_VERSION = "2026-12-20";
+const CONSENT_PURPOSE_HASH = "b2ff2e2b01311cc843f0becbbab7138af8c18420f91bc03545de6d69f420ba5c";
+const KEY_PATTERN = /^[a-f0-9-]{32,36}$/i;
 
 export default async function (req, res) {
   setApiHeaders(res);
   const body = req.body && typeof req.body === "object" ? req.body : {};
 
-  // Reject cross-origin browser submissions. Requests without Origin (e.g. tests)
-  // are still validated; no permissive CORS headers are ever returned.
   if (!sameOrigin(req)) return res.status(403).json({ error: "This form can only be submitted from the TRIPASCLE website." });
-
-  // Bots that fill the invisible field receive a generic success response.
   if (clean(body.website, 200)) return res.status(201).json({ ok: true });
 
   const name = clean(body.name, 120);
@@ -23,6 +21,7 @@ export default async function (req, res) {
   const message = clean(body.message, 5000);
   const privacyConsent = body.privacyConsent === true;
   const marketingConsent = body.marketingConsent === true;
+  const idempotencyKey = clean(body.idempotencyKey, 36);
 
   if (!name || !email || !interest || !message || !privacyConsent) {
     return res.status(400).json({ error: "Complete the required fields and accept the privacy notice before sending." });
@@ -33,8 +32,16 @@ export default async function (req, res) {
   if (message.length < 12) {
     return res.status(400).json({ error: "Please add a little more detail so the team can understand your enquiry." });
   }
+  if (idempotencyKey && !KEY_PATTERN.test(idempotencyKey)) {
+    return res.status(400).json({ error: "The request retry key is invalid. Refresh the page and try again." });
+  }
 
   try {
+    if (idempotencyKey) {
+      const prior = await db.query("SELECT id FROM contact_inquiries WHERE idempotency_key = $1 LIMIT 1", [idempotencyKey]);
+      if (prior.rows[0]) return res.status(201).json({ ok: true, reference: prior.rows[0].id.slice(0, 8), duplicate: true });
+    }
+
     const recent = await db.query(
       "SELECT count(*)::int AS total FROM contact_inquiries WHERE email = $1 AND created_at > now() - interval '15 minutes'",
       [email]
@@ -53,13 +60,61 @@ export default async function (req, res) {
 
     const marketingAt = marketingConsent ? new Date().toISOString() : null;
     const inserted = await db.query(
-      "INSERT INTO contact_inquiries (name, email, organization, interest, message, privacy_consent, privacy_notice_version, marketing_consent, marketing_consent_at) VALUES ($1, $2, $3, $4, $5, true, $6, $7, $8) RETURNING id",
-      [name, email, organization, interest, message, NOTICE_VERSION, marketingConsent, marketingAt]
+      "INSERT INTO contact_inquiries (name, email, organization, interest, message, privacy_consent, privacy_notice_version, privacy_consent_at, privacy_consent_purpose_hash, marketing_consent, marketing_consent_at, idempotency_key) VALUES ($1, $2, $3, $4, $5, true, $6, now(), $7, $8, $9, $10) RETURNING id",
+      [name, email, organization, interest, message, NOTICE_VERSION, CONSENT_PURPOSE_HASH, marketingConsent, marketingAt, idempotencyKey || null]
     );
+    const id = inserted.rows[0].id;
+    console.log("contact.inquiry.created", { id, interest, marketingConsent });
 
-    console.log("contact.inquiry.created", { id: inserted.rows[0].id, interest, marketingConsent });
-    return res.status(201).json({ ok: true, reference: inserted.rows[0].id.slice(0, 8) });
+    let notificationConfigured = false;
+    let notificationSent = false;
+    try {
+      const recipient = await config.get("owner_notification_email");
+      notificationConfigured = Boolean(recipient);
+      if (recipient) {
+        await mailer.send({
+          to: recipient,
+          subject: "New TRIPASCLE enquiry · " + id.slice(0, 8),
+          text: [
+            "A new enquiry has been received by TRIPASCLE.",
+            "Reference: " + id.slice(0, 8),
+            "Name: " + name,
+            "Email: " + email,
+            "Organisation: " + (organization || "Not provided"),
+            "Interest: " + interest,
+            "",
+            "Message:",
+            message,
+            "",
+            "Open the authenticated owner inbox to review and manage this enquiry."
+          ].join("\n"),
+          html: "<h2>New TRIPASCLE enquiry</h2><p><strong>Reference:</strong> " + escapeHtml(id.slice(0, 8)) +
+            "</p><p><strong>Name:</strong> " + escapeHtml(name) +
+            "<br><strong>Email:</strong> " + escapeHtml(email) +
+            "<br><strong>Organisation:</strong> " + escapeHtml(organization || "Not provided") +
+            "<br><strong>Interest:</strong> " + escapeHtml(interest) +
+            "</p><p><strong>Message</strong></p><p>" + escapeHtml(message).replace(/\n/g, "<br>") +
+            "</p><p>Review this record in the authenticated TRIPASCLE owner inbox.</p>"
+        });
+        notificationSent = true;
+      }
+    } catch (notificationError) {
+      console.warn("contact.notification.failed", { reference: id.slice(0, 8), message: String(notificationError?.message || "unknown").slice(0, 120) });
+    }
+
+    return res.status(201).json({
+      ok: true,
+      reference: id.slice(0, 8),
+      notificationConfigured,
+      notificationSent
+    });
   } catch (error) {
+    if (idempotencyKey) {
+      try {
+        const prior = await db.query("SELECT id FROM contact_inquiries WHERE idempotency_key = $1 LIMIT 1", [idempotencyKey]);
+        if (prior.rows[0]) return res.status(201).json({ ok: true, reference: prior.rows[0].id.slice(0, 8), duplicate: true });
+      } catch (_) {}
+    }
     console.error("contact.inquiry.failed", { message: String(error?.message || "unknown").slice(0, 180) });
     return res.status(500).json({ error: "We could not submit your enquiry right now. Your details have not been confirmed as received; please try again." });
   }
@@ -68,6 +123,12 @@ export default async function (req, res) {
 function clean(value, max) {
   if (typeof value !== "string") return "";
   return value.normalize("NFKC").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, max);
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
 }
 
 function sameOrigin(req) {

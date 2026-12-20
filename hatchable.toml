@@ -2,3 +2,10 @@
 [[cron]]
 path = "/api/jobs/daily-backup"
 schedule = "0 21 * * *"
+
+[[config]]
+name = "owner_notification_email"
+type = "email"
+label = "Owner notification email"
+help = "Receives new contact and privacy-request alerts. The address must be allowed by the current Hatchable email plan."
+required = false

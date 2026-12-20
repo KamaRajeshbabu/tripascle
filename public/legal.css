@@ -30,4 +30,22 @@
 .error-panel h1 em{font-family:var(--serif);font-weight:400}
 .error-panel p{max-width:490px;color:#536159}
 .button[disabled]{opacity:.55;cursor:wait}
+
+/* Obsidian legal surfaces */
+.policy-lead{color:var(--text-primary)!important}
+.policy-section p,.policy-section li{color:var(--text-secondary)!important}
+.policy-section a,.policy-actions a,.consent-option a{color:var(--accent-stone)!important}
+.policy-note{background:var(--bg-surface-1)!important;border:1px solid var(--border-hairline)!important;border-radius:var(--radius-card)!important}
+.policy-note p{color:var(--text-secondary)!important}
+.policy-section{border-color:var(--border-hairline)!important}
+.consent-block{border-color:var(--border-hairline)!important}
+.consent-option{color:var(--text-secondary)!important}
+.consent-option input{accent-color:var(--accent-terracotta)}
+.privacy-form .field input,.privacy-form .field select,.privacy-form .field textarea{background:var(--bg-surface-2)!important;color:var(--text-primary)!important;border:1px solid var(--border-hairline)!important}
+.privacy-form .field label{color:var(--text-secondary)!important}
+.privacy-feedback{color:var(--text-secondary)}
+.privacy-feedback.success{color:#A8D2BC}.privacy-feedback.error{color:#FF9A86}
+.footer-legal{border-color:var(--border-hairline)!important;color:var(--text-secondary)!important}
+.error-panel p{color:var(--text-secondary)!important}
+
 @media(max-width:760px){.policy-meta{margin:18px 0 34px}.policy-section{padding:22px 0}.footer-legal{gap:15px}.consent-block{grid-column:1}}
