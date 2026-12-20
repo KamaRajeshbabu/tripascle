@@ -25,9 +25,10 @@ Contact enquiries collect name, email, optional organisation, interest, message,
 ## Functional requirements
 - Visitors can browse the company site and submit a valid enquiry.
 - Enquiries require valid email, relevant message and privacy acknowledgement; marketing consent remains optional.
-- Owner notifications are sent only when an owner-configured recipient is set and eligible under the platform email plan. The database inbox remains authoritative.
+- Contact/privacy notifications are queued durably and retried by the scheduled dispatcher; they are sent only when an owner-configured recipient is set and eligible under the platform email plan. The database inbox remains authoritative. Delivery is at-least-once, not exactly-once.
+- Optional Cloudflare Turnstile is server-verified when both site and secret keys are configured; it remains disabled until the owner supplies both.
 - Privacy requests can be submitted for access, correction, deletion and marketing-consent withdrawal.
-- Access/correction requests cannot be marked completed until an actual fulfilment and response-delivery workflow exists.
+- Access requests require independent identity verification, a private short-lived export and recorded delivery. Correction requests require an allowlisted field-level update and recorded response delivery. Neither may be marked completed without its fulfilment evidence.
 - Deletion and consent withdrawal require an operator attestation of identity verification and an audit log.
 - Owner/admin API routes enforce the platform's administrative access tier.
 - Admin mutations are audit logged.
@@ -36,9 +37,9 @@ Contact enquiries collect name, email, optional organisation, interest, message,
 - Product stages are explicit and claims are evidence-led.
 
 ## Non-functional requirements
-Security: server-side validation, parameterized SQL, edge-gated admin routes, origin checks, idempotency, private backups and safe DOM rendering. Email-only rate caps are a partial abuse control, not an IP/WAF boundary.
+Security: server-side validation, parameterized SQL, edge-gated admin routes, same-origin checks, idempotency, private backups and safe DOM rendering. Per-email quotas are transaction-serialized, but remain a partial abuse control—not an IP/WAF boundary.
 Privacy: data minimization, separate marketing opt-in, versioned consent, aggregate analytics and truthful data-rights status.
-Accessibility: semantic HTML, one primary heading per page, keyboard navigation, labelled controls, visible focus and reduced-motion support.
+Accessibility: semantic HTML, one primary heading per page, keyboard navigation, labelled controls, visible focus, reduced-motion support and 44px targets for frequent controls where practical.
 Reliability: useful failure messages, scheduled backups, checksum manifests and no-store admin responses.
 Brand integrity: original art direction, supplied brand assets, founder-approved copy and documented asset provenance.
 

@@ -7,8 +7,6 @@ const STATUSES = new Set(["new", "verifying", "in_progress", "completed", "rejec
 
 export default async function (req, res) {
   res.setHeader("Cache-Control", "no-store");
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("Referrer-Policy", "no-referrer");
 
   const limitRaw = Number.parseInt(req.query?.limit || "30", 10);
   const limit = Number.isFinite(limitRaw) ? Math.max(1, Math.min(limitRaw, 100)) : 30;

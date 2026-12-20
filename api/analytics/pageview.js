@@ -10,16 +10,8 @@ const ALLOWED_PATHS = new Set([
 
 export default async function (req, res) {
   res.setHeader("Cache-Control", "no-store");
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  if (req.headers?.origin) {
-    try {
-      const origin = new URL(req.headers.origin);
-      if (origin.protocol !== "https:" || origin.host.toLowerCase() !== String(req.headers?.host || "").toLowerCase()) {
-        return res.status(403).json({ error: "Cross-origin analytics requests are not accepted." });
-      }
-    } catch {
-      return res.status(403).json({ error: "Invalid request origin." });
-    }
+  if (!sameOrigin(req)) {
+    return res.status(403).json({ error: "Cross-origin analytics requests are not accepted." });
   }
 
   const path = typeof req.body?.path === "string" ? req.body.path : "";
@@ -34,5 +26,19 @@ export default async function (req, res) {
   } catch (error) {
     console.error("analytics.pageview.failed", { path, message: String(error?.message || "unknown").slice(0, 140) });
     return res.status(503).json({ error: "Analytics is temporarily unavailable." });
+  }
+}
+
+function sameOrigin(req) {
+  const fetchSite = String(req.headers?.["sec-fetch-site"] || "").toLowerCase();
+  if (fetchSite && !["same-origin", "same-site"].includes(fetchSite)) return false;
+  const origin = req.headers?.origin;
+  if (!origin) return fetchSite === "same-origin";
+  try {
+    const parsed = new URL(origin);
+    const host = String(req.headers?.host || "").toLowerCase();
+    return parsed.protocol === "https:" && !!host && parsed.host.toLowerCase() === host;
+  } catch {
+    return false;
   }
 }

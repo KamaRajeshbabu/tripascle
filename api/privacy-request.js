@@ -47,30 +47,51 @@ export default async function (req, res) {
       });
     }
 
-    const recent = await db.query(
-      "SELECT count(*)::int AS total FROM privacy_requests WHERE email = $1 AND created_at > now() - interval '24 hours'",
-      [email]
-    );
-    if ((recent.rows[0]?.total || 0) >= 2) {
-      return res.status(429).json({ error: "Too many privacy requests from this email today. Please try again later." });
+    // Serialize quota check + insert per normalized email to prevent concurrent
+    // requests from exceeding the daily privacy-request cap.
+    const transaction = await db.transaction([
+      {
+        sql: "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
+        params: [email]
+      },
+      {
+        sql: `WITH quota AS (
+          SELECT count(*)::int AS recent_total
+          FROM privacy_requests
+          WHERE email = $2 AND created_at > now() - interval '24 hours'
+        ), new_request AS (
+          INSERT INTO privacy_requests (name, email, request_type, details, idempotency_key)
+          SELECT $1, $2, $3, $4, $5
+          FROM quota
+          WHERE recent_total < 2
+          ON CONFLICT (idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING
+          RETURNING id
+        ), queued AS (
+          INSERT INTO notification_outbox (event_type, event_id)
+          SELECT 'privacy_request', id FROM new_request
+          ON CONFLICT (event_type, event_id) DO NOTHING
+          RETURNING id
+        )
+        SELECT new_request.id FROM new_request LEFT JOIN queued ON true`,
+        params: [name, email, requestType, details, idempotencyKey]
+      }
+    ]);
+    let id = transaction.results[1]?.rows?.[0]?.id;
+    if (!id) {
+      const concurrentPrior = await db.query(
+        "SELECT id FROM privacy_requests WHERE idempotency_key = $1 LIMIT 1",
+        [idempotencyKey]
+      );
+      if (concurrentPrior.rows[0]) {
+        return res.status(201).json({
+          ok: true,
+          reference: concurrentPrior.rows[0].id.slice(0, 8),
+          duplicate: true,
+          notificationQueued: true
+        });
+      }
+      return res.status(429).json({ error: "This email has reached the daily privacy-request limit. Please try again later." });
     }
-
-    const result = await db.query(
-      `WITH new_request AS (
-         INSERT INTO privacy_requests (name, email, request_type, details, idempotency_key)
-         VALUES ($1, $2, $3, $4, $5)
-         RETURNING id
-       ), queued AS (
-         INSERT INTO notification_outbox (event_type, event_id)
-         SELECT 'privacy_request', id FROM new_request
-         ON CONFLICT (event_type, event_id) DO NOTHING
-         RETURNING id
-       )
-       SELECT new_request.id FROM new_request LEFT JOIN queued ON true`,
-      [name, email, requestType, details, idempotencyKey]
-    );
-    const id = result.rows[0]?.id;
-    if (!id) throw new Error("The privacy request was saved without a notification queue reference.");
 
     try {
       await scheduler.now("/api/jobs/dispatch-notifications", { source: "privacy" });
@@ -156,7 +177,7 @@ function sameOrigin(req) {
   const fetchSite = String(req.headers?.["sec-fetch-site"] || "").toLowerCase();
   if (fetchSite && !["same-origin", "same-site", "none"].includes(fetchSite)) return false;
   const origin = req.headers?.origin;
-  if (!origin) return fetchSite === "same-origin" || fetchSite === "same-site";
+  if (!origin) return fetchSite === "same-origin";
   try {
     const parsed = new URL(origin);
     const host = String(req.headers?.host || "").toLowerCase();
@@ -168,8 +189,6 @@ function sameOrigin(req) {
 
 function setApiHeaders(res) {
   res.setHeader("Cache-Control", "no-store");
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
 }
 
 function safeErrorCode(error) {

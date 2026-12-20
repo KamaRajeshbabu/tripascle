@@ -21,6 +21,4 @@ export default async function (req, res) {
 
 function setHeaders(res) {
   res.setHeader("Cache-Control", "no-store");
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("Referrer-Policy", "no-referrer");
 }

@@ -9,8 +9,6 @@ const CORRECTABLE_FIELDS = new Set(["name", "email", "organization", "interest",
 
 export default async function (req, res) {
   res.setHeader("Cache-Control", "no-store");
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("Referrer-Policy", "no-referrer");
 
   const id = String(req.params?.id || "");
   if (!UUID.test(id)) return res.status(404).json({ error: "Privacy request not found." });

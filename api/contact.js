@@ -53,47 +53,64 @@ export default async function (req, res) {
       });
     }
 
-    const recent = await db.query(
-      "SELECT count(*)::int AS total FROM contact_inquiries WHERE email = $1 AND created_at > now() - interval '15 minutes'",
-      [email]
-    );
-    if ((recent.rows[0]?.total || 0) >= 3) {
-      return res.status(429).json({ error: "Too many enquiries from this email in a short period. Please try again later." });
+    // Serialize quota check + insert per normalized email so concurrent requests
+    // cannot all pass the same count before any of them writes.
+    const transaction = await db.transaction([
+      {
+        sql: "SELECT pg_advisory_xact_lock(hashtextextended($1, 0))",
+        params: [email]
+      },
+      {
+        sql: `WITH quota AS (
+          SELECT
+            (SELECT count(*)::int FROM contact_inquiries
+             WHERE email = $2 AND created_at > now() - interval '15 minutes') AS recent_total,
+            (SELECT count(*)::int FROM contact_inquiries
+             WHERE email = $2 AND created_at > now() - interval '24 hours') AS daily_total
+        ), new_inquiry AS (
+          INSERT INTO contact_inquiries (
+            name, email, organization, interest, message,
+            privacy_consent, privacy_notice_version, privacy_consent_at,
+            privacy_consent_purpose_hash, marketing_consent,
+            marketing_consent_at, idempotency_key
+          )
+          SELECT $1, $2, $3, $4, $5, true, $6, now(), $7, $8,
+                 CASE WHEN $8 THEN now() ELSE NULL END, $9
+          FROM quota
+          WHERE recent_total < 3 AND daily_total < 10
+          ON CONFLICT (idempotency_key) WHERE idempotency_key IS NOT NULL DO NOTHING
+          RETURNING id
+        ), queued AS (
+          INSERT INTO notification_outbox (event_type, event_id)
+          SELECT 'contact_inquiry', id FROM new_inquiry
+          ON CONFLICT (event_type, event_id) DO NOTHING
+          RETURNING id
+        )
+        SELECT new_inquiry.id FROM new_inquiry LEFT JOIN queued ON true`,
+        params: [
+          name, email, organization, interest, message,
+          NOTICE_VERSION, CONSENT_PURPOSE_HASH, marketingConsent, idempotencyKey
+        ]
+      }
+    ]);
+    let id = transaction.results[1]?.rows?.[0]?.id;
+    if (!id) {
+      // A simultaneous retry with the same key may have committed while this
+      // request waited on the email lock. Resolve it before returning a quota error.
+      const concurrentPrior = await db.query(
+        "SELECT id FROM contact_inquiries WHERE idempotency_key = $1 LIMIT 1",
+        [idempotencyKey]
+      );
+      if (concurrentPrior.rows[0]) {
+        return res.status(201).json({
+          ok: true,
+          reference: concurrentPrior.rows[0].id.slice(0, 8),
+          duplicate: true,
+          notificationQueued: true
+        });
+      }
+      return res.status(429).json({ error: "This email has reached the enquiry limit. Please try again later." });
     }
-
-    const daily = await db.query(
-      "SELECT count(*)::int AS total FROM contact_inquiries WHERE email = $1 AND created_at > now() - interval '24 hours'",
-      [email]
-    );
-    if ((daily.rows[0]?.total || 0) >= 10) {
-      return res.status(429).json({ error: "This email has reached the daily enquiry limit. Please try again tomorrow." });
-    }
-
-    const inserted = await db.query(
-      `WITH new_inquiry AS (
-         INSERT INTO contact_inquiries (
-           name, email, organization, interest, message,
-           privacy_consent, privacy_notice_version, privacy_consent_at,
-           privacy_consent_purpose_hash, marketing_consent,
-           marketing_consent_at, idempotency_key
-         )
-         VALUES ($1, $2, $3, $4, $5, true, $6, now(), $7, $8,
-                 CASE WHEN $8 THEN now() ELSE NULL END, $9)
-         RETURNING id
-       ), queued AS (
-         INSERT INTO notification_outbox (event_type, event_id)
-         SELECT 'contact_inquiry', id FROM new_inquiry
-         ON CONFLICT (event_type, event_id) DO NOTHING
-         RETURNING id
-       )
-       SELECT new_inquiry.id FROM new_inquiry LEFT JOIN queued ON true`,
-      [
-        name, email, organization, interest, message,
-        NOTICE_VERSION, CONSENT_PURPOSE_HASH, marketingConsent, idempotencyKey
-      ]
-    );
-    const id = inserted.rows[0]?.id;
-    if (!id) throw new Error("The enquiry was saved without a notification queue reference.");
 
     // The durable outbox remains queued if immediate dispatch is unavailable.
     try {
@@ -182,7 +199,7 @@ function sameOrigin(req) {
   const fetchSite = String(req.headers?.["sec-fetch-site"] || "").toLowerCase();
   if (fetchSite && !["same-origin", "same-site", "none"].includes(fetchSite)) return false;
   const origin = req.headers?.origin;
-  if (!origin) return fetchSite === "same-origin" || fetchSite === "same-site";
+  if (!origin) return fetchSite === "same-origin";
   try {
     const parsed = new URL(origin);
     const host = String(req.headers?.host || "").toLowerCase();
@@ -200,6 +217,4 @@ function safeErrorCode(error) {
 
 function setApiHeaders(res) {
   res.setHeader("Cache-Control", "no-store");
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
 }

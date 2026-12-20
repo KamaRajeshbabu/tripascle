@@ -49,7 +49,9 @@
     node.textContent = String(new Date().getFullYear());
   });
 
-  if (navigator.doNotTrack !== "1") {
+  const isPreviewVisit = new URLSearchParams(location.search).has("_preview") ||
+    location.hostname.endsWith("-draft.hatchable.site");
+  if (navigator.doNotTrack !== "1" && !isPreviewVisit) {
     const body = JSON.stringify({ path: location.pathname || "/" });
     if (navigator.sendBeacon) {
       let queued = false;

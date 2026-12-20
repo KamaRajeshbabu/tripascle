@@ -6,7 +6,7 @@
 .policy-section p,.policy-section li{font-size:14px;line-height:1.9;color:#536159}
 .policy-section p{margin:0 0 13px}
 .policy-section ul{padding-left:20px;margin:8px 0 18px}
-.policy-section a{color:var(--accent-dark);text-decoration:underline;text-underline-offset:3px}
+.policy-section a{display:inline-block;min-height:24px;padding:3px 0;color:var(--accent-dark);text-decoration:underline;text-underline-offset:3px}
 .policy-note{padding:21px 23px;border:1px solid rgba(183,91,64,.3);background:#ebe3d6;margin:24px 0 34px}
 .policy-note p{margin:0;color:#43564b;font-size:13px;line-height:1.8}
 .policy-actions{display:flex;gap:16px;flex-wrap:wrap;margin-top:26px}
@@ -14,8 +14,8 @@
 .footer-legal{display:flex;gap:22px;flex-wrap:wrap;margin-top:25px;padding-top:17px;border-top:1px solid var(--line);font:9px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#a6b3a9}
 .footer-legal a:hover{color:#fff}
 .consent-block{grid-column:1/-1;display:grid;gap:14px;padding:17px 0;border-top:1px solid rgba(23,51,45,.15);border-bottom:1px solid rgba(23,51,45,.15)}
-.consent-option{display:flex;align-items:flex-start;gap:12px;font-size:11px;line-height:1.7;color:#536159;cursor:pointer}
-.consent-option input{flex:0 0 16px;width:16px;height:16px;margin:2px 0 0;accent-color:var(--accent)}
+.consent-option{display:flex;align-items:center;gap:12px;min-height:44px;padding-block:8px;font-size:11px;line-height:1.7;color:#536159;cursor:pointer}
+.consent-option input{flex:0 0 20px;width:20px;height:20px;margin:0;accent-color:var(--accent)}
 .consent-option a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .consent-option a:hover{color:var(--accent)}
 .privacy-form{display:grid;gap:24px;max-width:760px}

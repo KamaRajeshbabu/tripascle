@@ -5,8 +5,6 @@ export const methods = ["PATCH", "PUT"];
 
 export default async function (req, res) {
   res.setHeader("Cache-Control", "no-store");
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("Referrer-Policy", "no-referrer");
 
   const id = String(req.params?.id || "");
   const status = req.body?.status;

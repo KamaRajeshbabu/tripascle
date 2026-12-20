@@ -1,80 +1,127 @@
-# TRIPASCLE Website — Architecture
+# TRIPASCLE — System Architecture
 
-## Overview
-Static-first, serverless corporate website deployed on Hatchable. This is not a compiled Next.js application or a conventional Node service. The site has three separate content horizons: commercial engineering services delivered to clients, a stage-honest venture portfolio, and TRIPASCLE OS as an internal R&D roadmap only.
+## Product boundary
+
+TRIPASCLE is a static-first corporate website and venture-studio presentation with a small owner-operated enquiry inbox and privacy-request workflow. It is not a customer-account SaaS. TRIPASCLE OS on the public site is an internal R&D roadmap, not a deployed operating system.
+
+Retain the current architecture until product scope or measured scale justifies a change. Do not migrate to Next.js/React, introduce a build tool, microservices, queues, AI agents, payments, uploads or Three.js merely to follow a technology trend.
 
 ## Runtime and delivery
-- Static HTML/CSS/JavaScript in `public/`.
-- Dynamic catch-all 404 in `pages/[...path].js`.
-- API handlers in `api/`, running in Hatchable V8 isolates.
-- PostgreSQL via the Hatchable SDK and parameterized `db.query` calls.
-- Private object storage for database export files.
-- Daily scheduled backup route declared in `hatchable.toml`.
-- No `package.json`, package-manager install, bundler, TypeScript compile step or npm dependency graph is present. Do not introduce a non-supported build pipeline.
-- Shared client behavior in `public/site.js`: responsive navigation, reduced-motion-aware reveal, aggregate page events, contact submission, portfolio stage filtering and command palette.
 
-## API boundaries
+- Hosting/runtime: Hatchable project `tripascle-people`; Hatchable V8 isolates, not a conventional Node server.
+- Frontend: static HTML in `public/`, shared CSS in `public/theme.css` and `public/legal.css`, client JS in `public/site.js`, `public/admin.js`, `public/privacy.js`, `public/antiabuse.js`.
+- Routing: static files plus `pages/[...path].js` for dynamic 404 handling.
+- Backend: 16 API handler files; 17 active deployed functions including the page route.
+- Database: project-isolated PostgreSQL via Hatchable SDK and parameterized `db.query`.
+- Storage: private object storage for backup manifests/parts and temporary privacy exports.
+- Operations: Hatchable cron, one-shot scheduler, transactional email and admin collaborator identity.
+- No `package.json`, package lock, npm install, bundler, TypeScript compile, test runner or independent CI build exists. The deployed source is the source executed by the platform.
+
+## Route and access boundaries
+
 Public:
-- POST `/api/contact`
-- POST `/api/privacy-request`
-- POST `/api/analytics/pageview`
+- `POST /api/contact`
+- `POST /api/privacy-request`
+- `POST /api/analytics/pageview`
+- `GET /api/public-config`
+- `GET /api/health`
 
-Admin:
-- GET `/api/admin/overview`
-- GET `/api/admin/inquiries`
-- PATCH/PUT/DELETE `/api/admin/inquiries/:id`
-- GET `/api/admin/privacy-requests`
-- PATCH/PUT `/api/admin/privacy-requests/:id`
-- GET `/api/admin/backup-history`
-- GET `/api/admin/backups/:id`
+Admin-only (edge-enforced `access = 'admin'`):
+- `GET /api/admin/overview`
+- `GET /api/admin/inquiries`
+- `PATCH|PUT|DELETE /api/admin/inquiries/:id`
+- `GET /api/admin/privacy-requests`
+- `PATCH|PUT /api/admin/privacy-requests/:id`
+- `POST /api/admin/privacy-requests/:id/fulfillment`
+- `GET /api/admin/backup-history`
+- `GET /api/admin/backups/:id`
 
-Scheduler only:
-- POST `/api/jobs/daily-backup`
+Scheduler-only (edge-enforced `access = 'scheduler'`; external requests return 404):
+- `POST /api/jobs/daily-backup`
+- `POST /api/jobs/dispatch-notifications`
+- `POST /api/jobs/retention-cleanup`
 
-Each routed handler declares an access tier and accepted methods. Hatchable's edge enforces admin and scheduler restrictions before handler execution.
+No app end-user auth is enabled. The owner inbox uses Hatchable owner/admin collaborator sessions; there is no local password, OTP or customer-user table. Edge authorization is the control boundary; hiding an admin link is not a security control.
 
 ## Data model
-- `contact_inquiries`: lead data, privacy acknowledgement/version, consent timestamp, consent-purpose SHA-256 hash, optional marketing preference/timestamp, idempotency key and workflow status.
-- `privacy_requests`: access, correction, deletion or marketing-consent withdrawal requests, idempotency key and optional operator identity-verification attestation timestamp.
-- `page_analytics`: aggregate page views keyed by path and date.
-- `admin_audit_logs`: actor/action/entity metadata without enquiry message content or email.
-- `backup_runs`: backup object key, checksum, row counts, status and timestamp.
 
-Indexes cover enquiry email/created time, privacy email/created time and status/created time, unique idempotency keys, admin audit date/entity and backup run date. Page analytics uses page_path and viewed_on as its primary key.
+Application tables:
+- `contact_inquiries`: enquiry data, status, privacy notice version/time/purpose hash, independent optional marketing consent and idempotency key.
+- `privacy_requests`: access/correction/deletion/withdrawal requests, operator identity attestation, private-export metadata, correction field and response-delivery evidence.
+- `notification_outbox`: durable contact/privacy notification events, leases, retry state and provider outcomes. Delivery is at-least-once; a send followed by a failed state update can produce a duplicate email.
+- `page_analytics`: aggregate page path/day counts, no visitor identifier.
+- `admin_audit_logs`: actor/action/entity metadata, without enquiry message content or email.
+- `backup_runs`: private manifest key, checksum, row counts and status.
+- `__hatchable_migrations`: platform migration ledger.
 
-## Authentication and authorization
-No app end-user auth is enabled. Admin operations use Hatchable collaborator identity and `access='admin'`. Public form and analytics routes are anonymous but validate inputs and same-origin browser requests. Email-based rate limits are present; they do not replace edge IP abuse controls, CAPTCHA or WAF protection.
+Constraints include primary keys, unique idempotency/outbox event keys, type/status checks and non-negative aggregate counts. There are no application foreign keys. No RLS is configured because there are no customer-owned/tenant rows; all operational data is centrally managed through admin-only APIs.
 
-## Data flows
-Browser -> public API -> server-side validation -> parameterized PostgreSQL writes.
-Owner browser -> edge admin role gate -> admin API -> database/private storage.
-Platform scheduler -> scheduler-only backup handler -> paginated table export -> private storage -> manifest/checksum -> backup_runs.
-Contact/privacy writes -> best-effort platform email notification when the owner configures a permitted `owner_notification_email`; database receipt remains the source of truth. Notification delivery is not confirmed until the owner sets and tests that value.
+## Core data flows
 
-## Privacy workflow boundaries
-- Contact consent stores a notice version, timestamp and purpose hash; optional marketing consent is independent.
-- Client retries carry idempotency keys and corresponding unique indexes prevent duplicate writes.
-- Access and correction requests cannot be marked completed because a secure export and correction/response delivery workflow is not implemented.
-- Deletion currently removes matching contact enquiry records and redacts the current privacy request. It is not a proven full erasure across provider logs, prior privacy requests, backups or third-party processors.
-- Marketing-consent withdrawal updates matching enquiry records and is audit logged.
-- Identity verification is an operator attestation captured by the authenticated inbox; it is not an external identity-proofing service.
+### Contact and privacy submissions
 
-## Security boundaries
-- No application API secrets are configured in project environment variables.
-- No wildcard CORS response.
-- Visitor text is rendered with DOM textContent in the owner UI.
-- Backup objects are private; download links are short-lived and admin-gated.
-- Public pages include restrictive CSP meta policies; the unknown-route response has a platform response policy. Prior response checks observed HSTS, nosniff and Referrer-Policy. Global anti-framing policy remains platform-dependent.
-- Contact and privacy notification email uses Hatchable's platform email infrastructure. No custom sending domain or recipient delivery has been verified.
+Browser form -> same-origin / Fetch Metadata validation -> input normalization and validation -> honeypot -> idempotency check -> transaction-scoped advisory lock keyed by normalized email -> atomic email quota check + PostgreSQL record and outbox event -> optional Cloudflare Turnstile Siteverify -> immediate scheduler request -> hourly retry worker -> Hatchable email if the owner recipient is configured.
 
-## Architecture trade-offs
-Hatchable does not run npm install or build commands and does not compile TypeScript. Avoid introducing an unsupported framework/bundler. A single serverless project suits a mostly static marketing site with a small number of database-backed workflows; microservices, queues, caches and load balancers are not justified by current complexity.
+The database remains authoritative for the enquiry. The outbox retries failed delivery, but the owner recipient is currently unset. Turnstile code is implemented but disabled until both site and secret keys are configured. Email-only limits are not a reliable IP/WAF abuse boundary.
 
-## Limitations and release gates
-- No formal staging environment, test runner, dependency graph, CI/CD pipeline or infrastructure-as-code configuration was found.
-- Backups have checksummed manifests but restoration is not yet tested; cross-table transactional consistency is not demonstrated.
-- No dedicated CAPTCHA, verified WAF/IP rate limiter, external error/uptime monitoring or load test is configured.
-- Owner must set the notification recipient in the Configure tab and test actual delivery.
-- Project visibility is still Personal/private; public release requires owner action and anonymous retesting of the canonical URL.
-- Contracting entity, registered address, privacy contact, provider/subprocessor list, DPAs, cross-border processing and asset provenance require evidence and legal review.
-- Customer accounts and tenant isolation are out of scope.
+### Owner inbox
+
+Hatchable admin collaborator -> edge `access='admin'` -> admin APIs -> PostgreSQL/private storage. Visitor-controlled values are inserted into DOM using textContent, not HTML string sinks. Mutations are audit logged.
+
+### Privacy fulfilment
+
+- Access: operator attests independent identity verification, creates a JSON export limited to the requester's matching enquiry/privacy rows, downloads it through a 30-second signed URL, then records delivery through a verified channel. The private object is eligible for deletion after 24 hours.
+- Correction: operator attests identity, selects a matching enquiry and a field from a server-side allowlist, applies the update and records response delivery.
+- Deletion: operator attests identity, deletes matching primary enquiry rows, removes temporary exports and redacts the request. Backup copies remain until their separate 30-day lifecycle expires; provider email/log retention is not established here.
+- Marketing withdrawal: operator attests identity and clears marketing consent for matching records.
+- Identity verification is an operator attestation, not an external identity-proofing service.
+
+### Backups and retention
+
+- Daily database export at 21:00 UTC.
+- Page size 300, private JSON parts, per-part SHA-256 and manifest SHA-256.
+- Backup files are pruned after 30 days.
+- Latest observed manifest and all three referenced chunks passed checksum verification.
+- Export integrity is not proof of a transactionally consistent cross-table snapshot or successful restore. The current export queries are paginated across separate DB calls; no isolated restore drill has been completed.
+- Contact/privacy record purging remains disabled until owner-selected retention periods are configured with a documented business/legal basis.
+
+### Health and monitoring
+
+`GET /api/health` checks database reachability and whether the latest completed backup is recent. Hatchable logs are available. No external uptime monitor, alert receiver, error-tracking provider, load test or WAF/IP throttle is configured.
+
+## UI system and interactions
+
+- Current deployed visual system: Obsidian/Stone/Terracotta, using #0A0B0D, #111317, #181B20, #F5F4F0, #A0A3AB, #E06D44, #7A9A8B and #E6E1D6. This is the production source of truth.
+- Shared corner tokens: responsive 24–36px cards, 20–30px panels, 18px subpanels, 16px fields, 999px pills, responsive 24–32px dialogs.
+- Shared motion tokens: 140ms fast, 220ms base, 650ms section reveal; consistent easing and stagger tokens; reduced-motion rules disable transitions and smooth scrolling.
+- Desktop header shrinks 76px to 68px; mobile 68px to 64px. Existing mobile navigation, portfolio stage filters and quick-navigation dialog remain native/keyboard-operable.
+- Frequent controls aim for 44px targets where practical. No floating search pill, long-press shortcuts, swipe-back interception, swipe-only tabs or 3D/WebGL are justified by current journeys.
+
+## Security controls and limitations
+
+- Parameterized SQL for user values; correction SQL identifiers are allowlisted before interpolation.
+- Hatchable supplies global HSTS, nosniff, strict-origin-when-cross-origin referrer policy and frame-ancestors response headers. API handlers do not re-emit duplicate platform headers. Runtime verification showed handler-level Referrer-Policy overrides are superseded by the platform policy; cross-origin requests therefore receive only the origin, not the signed URL path/query.
+- Public forms validate same-origin/Fetch Metadata, honeypot, input lengths and idempotency. Per-email quotas are serialized with transaction-scoped advisory locks to prevent concurrent requests from exceeding the configured limits.
+- Analytics pageview requires same-origin/Fetch Metadata and an allowlisted path. Draft-host and `_preview` visits are excluded from the production aggregate counter.
+- Admin and scheduler tiers are enforced by Hatchable edge. Anonymous route probes returned 401 for all 8 admin APIs and 404 for all 3 scheduler APIs.
+- No wildcard CORS, app secret or browser-exposed private credential was found in the reviewed source.
+- No unsafe DOM HTML sink, eval or dynamic Function was found in the reviewed browser code.
+- Turnstile is disabled until owner keys are configured. No trusted client IP signal has been confirmed in platform docs; do not trust arbitrary forwarded headers.
+- No payments, uploads, customer signup, OTP, AI tool calls or multi-tenant APIs exist, so corresponding red-team cases are not applicable to this product surface.
+- CSP meta policies exist on static pages. Contact/Data Rights duplicate `connect-src` directives were removed. Global anti-framing policy remains platform-dependent.
+- Google Fonts is an external render dependency and is disclosed in the privacy notice.
+
+## Platform trade-offs and release gates
+
+Hatchable does not run npm install/build commands or compile TypeScript. A single serverless project suits the current mostly static site and small data workflows. No independent staging database, formal test runner, dependency graph, CI/CD pipeline or infrastructure-as-code exists. Draft preview is not staging.
+
+Not ready for public release until the owner:
+1. Changes project visibility from Personal to Public and anonymous canonical URL checks are repeated.
+2. Configures and tests Turnstile.
+3. Configures a permitted owner notification recipient and verifies delivery.
+4. Selects data retention periods after legal/business review.
+5. Arranges trusted edge/WAF abuse protection or a documented trusted client-IP rate limiter.
+6. Completes an isolated restore drill.
+7. Confirms legal entity, registered/contact details, processors/subprocessors, DPAs, cross-border handling and asset provenance with evidence and qualified review.
+
+Customer accounts, per-user RLS, AI agents, payments, file uploads, external monitoring and 3D/WebGL remain future scope only when supported by a defined user journey and threat model.

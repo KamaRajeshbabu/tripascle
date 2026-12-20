@@ -1,17 +1,23 @@
 # TRIPASCLE Engineering Memory
 
-- Project ID: proj_nlXSPJNSzWXU; slug: tripascle-people; owner role.
-- Code-bearing audit repairs were verified in v14; later deployments may only synchronize documentation. Check Hatchable deployment history for the current version.
-- Public URL: https://tripascle-people.hatchable.site. Visibility remains Personal/private. Owner must change it in Hatchable project Settings > Sharing to permit permanent anonymous access.
-- Product: static-first corporate and lead-generation website; not a customer-account SaaS.
-- Platform: Hatchable V8 API isolates, static public HTML/CSS/JS, catch-all 404, PostgreSQL via Hatchable SDK, private object storage and scheduled daily export.
-- Do not add npm imports/build scripts/frameworks; project has no npm install/build pipeline.
-- Public endpoints: POST /api/contact, /api/privacy-request and /api/analytics/pageview.
-- Admin APIs require access=admin; backup job requires scheduler access.
-- Admin identity comes from Hatchable collaborator identity. No custom app login/password.
-- Database tables: contact_inquiries, privacy_requests, page_analytics, admin_audit_logs, backup_runs.
-- Backups scheduled at 21:00 UTC / 02:30 IST. Backup file retention is 30 days; SHA-256 files checked previously, restore drill is unverified.
-- Main frontend files: public/index.html, work.html, studio.html, contact.html, privacy.html, data-rights.html, cookies.html, terms.html, theme.css, legal.css, site.js and admin.js. APIs in api/; migrations in migrations/.
-- Current audit documentation: agents/PRD.md, ARCHITECTURE.md, RULES.md, DESIGN.md and TASKS.md.
-- Keep portfolio maturity labels honest; do not add fabricated metrics/testimonials.
-- Release readiness is NOT READY until private visibility is resolved, restore recovery is proven, privacy data access/correction workflow is defined, anti-abuse protection/monitoring is strengthened, retention is approved, and legal/licence/vendor review is complete.
+- Project ID: `proj_nlXSPJNSzWXU`; slug: `tripascle-people`; canonical URL: https://tripascle-people.hatchable.site.
+- Current live deployment at assessment start: v24. v25 is the current draft remediation candidate until the next deploy is confirmed.
+- Visibility is Personal/private. The owner must change Hatchable project Settings → Sharing → Public before permanent anonymous access. Preview URLs expire and are not public release URLs.
+- Product is a static-first corporate/venture-studio website with a small owner-operated enquiry and privacy inbox; it is not a customer-account SaaS.
+- Platform: Hatchable V8 API isolates, static HTML/CSS/JS, dynamic catch-all 404, PostgreSQL via Hatchable SDK, private object storage, scheduled jobs and collaborator identity.
+- No package.json, package manager, npm install, build step, TypeScript compiler, React/Next.js, test runner or CI pipeline. Do not add unsupported dependencies or frameworks.
+- Frontend files: public/index.html, work.html, studio.html, contact.html, privacy.html, data-rights.html, cookies.html, terms.html, 404.html, theme.css, legal.css, site.js, admin.js, privacy.js, antiabuse.js and public/admin/inbox.html.
+- Public APIs: contact, privacy-request, analytics/pageview, public-config and health. Admin APIs: overview, inquiries, privacy-requests, backup-history, backups and privacy fulfilment. Scheduler jobs: daily-backup, dispatch-notifications, retention-cleanup.
+- Seven application tables: contact_inquiries, privacy_requests, notification_outbox, page_analytics, admin_audit_logs, backup_runs and Hatchable's migration ledger. Five migrations.
+- Admin identity is Hatchable owner/admin collaborator. Admin routes are edge-gated; scheduled routes are scheduler-only. No customer login/password/OTP or RLS.
+- Current design source of truth: Obsidian/Stone/Terracotta. Do not replace it with the older Evergreen/Mineral palette or experimental #111111/#D9541E/#F3EEE3 palette unless a deliberate design decision is approved.
+- Shared radii: card 24–36px, panel 20–30px, subpanel 18px, fields 16px, pills 999px, dialogs 24–32px. Motion tokens: 140ms fast, 220ms base, 650ms reveal; reduced motion is supported.
+- Interaction decisions: retain scroll-shrinking header, mobile nav, stage filter and command palette; omit floating pill/search, swipe-only navigation, long-press shortcuts, global swipe-back and 3D/WebGL. Preview and draft-host traffic is excluded from aggregate analytics.
+- Backups run daily at 21:00 UTC (02:30 IST) and file retention is 30 days. Latest manifest and all 3 chunks passed SHA-256 integrity verification. Restore drill and cross-table snapshot consistency remain unverified.
+- Owner notification recipient, Turnstile site/secret keys, contact/privacy retention periods, external monitor/WAF and legal/vendor evidence remain unconfigured.
+- Aggregate state at discovery: 1 enquiry, 0 privacy requests, 0 outbox events, 20 daily analytics rows, 7 completed backups, 0 failed backups. Do not expose or inspect customer PII unnecessarily.
+- Anonymous probes: all 8 admin APIs returned 401; all 3 scheduler routes returned 404. Owner/admin read APIs returned 200. No customer, enquiry or privacy-request records were created or changed. Earlier v24 preview visits may have incremented aggregate pageview counts; v25 excludes preview traffic going forward.
+- v25 draft hardens concurrent email quotas using PostgreSQL transaction-scoped advisory locks; both insert CTEs were validated with EXPLAIN and the partial unique idempotency indexes were correctly inferred. No synthetic form writes were made during this check.
+- Current docs: agents/ASSESSMENT.md, ARCHITECTURE.md, PRD.md, RULES.md, DESIGN.md and TASKS.md.
+- Keep portfolio maturity labels honest. Do not invent clients, testimonials, performance metrics, team biographies, certifications or production outcomes.
+- Release remains NOT READY for public launch until visibility, Turnstile, owner email, retention policy, trusted edge/WAF throttling, restore recovery, monitoring and legal/licence/vendor reviews are addressed.

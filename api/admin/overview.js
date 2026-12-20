@@ -5,8 +5,6 @@ export const methods = ["GET"];
 
 export default async function (req, res) {
   res.setHeader("Cache-Control", "no-store");
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("Referrer-Policy", "no-referrer");
   try {
     const [inquiries, privacy, views, backups, actions] = await Promise.all([
       db.query("SELECT count(*)::int AS total, count(*) FILTER (WHERE status = 'new')::int AS new, count(*) FILTER (WHERE status = 'in_progress')::int AS in_progress, count(*) FILTER (WHERE status = 'resolved')::int AS resolved FROM contact_inquiries"),

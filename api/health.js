@@ -5,7 +5,6 @@ export const methods = ["GET"];
 
 export default async function (req, res) {
   res.setHeader("Cache-Control", "no-store");
-  res.setHeader("X-Content-Type-Options", "nosniff");
   try {
     const [database, backup] = await Promise.all([
       db.query("SELECT now() AS checked_at"),

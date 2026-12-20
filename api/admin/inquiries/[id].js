@@ -24,7 +24,7 @@ export default async function (req, res) {
     }
 
     const deleted = await db.query(
-      "WITH removed AS (DELETE FROM contact_inquiries WHERE id = $1 RETURNING id), audited AS (INSERT INTO admin_audit_logs (actor_id, action, entity_type, entity_id) SELECT $2, $3, $4, id FROM removed RETURNING entity_id) SELECT removed.id FROM removed JOIN audited ON audited.entity_id = removed.id",
+      "WITH removed AS (DELETE FROM contact_inquiries WHERE id = $1 RETURNING id), outbox_removed AS (DELETE FROM notification_outbox WHERE event_type = 'contact_inquiry' AND event_id IN (SELECT id FROM removed) RETURNING id), audited AS (INSERT INTO admin_audit_logs (actor_id, action, entity_type, entity_id) SELECT $2, $3, $4, id FROM removed RETURNING entity_id) SELECT removed.id FROM removed JOIN audited ON audited.entity_id = removed.id",
       [id, String(req.member.id), "inquiry.deleted", "contact_inquiry"]
     );
     if (!deleted.rows.length) return res.status(404).json({ error: "Enquiry not found." });
@@ -42,6 +42,4 @@ function isUuid(value) {
 
 function setHeaders(res) {
   res.setHeader("Cache-Control", "no-store");
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("Referrer-Policy", "no-referrer");
 }
