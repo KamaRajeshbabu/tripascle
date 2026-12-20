@@ -614,4 +614,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .command-item{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px;min-width:0}
 .command-item span,.command-item small{max-width:100%;overflow-wrap:anywhere;text-align:left}
 .command-item small{line-height:1.45}
+@media(max-width:440px){
+  .hero-blueprint{padding:48px 0 28px}
+  .hero-blueprint .display{font-size:clamp(2.45rem,10.2vw,2.75rem)}
+  .hero-blueprint .hero-signature{margin-top:16px}
+  .hero-blueprint .hero-art{min-height:196px}
+  .hero-blueprint .art-core{width:144px}
+}
 .command-item[aria-selected=true]{outline:1px solid var(--border-active);outline-offset:-1px}
