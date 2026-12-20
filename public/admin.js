@@ -214,7 +214,11 @@
             link.target = "_blank";
             link.rel = "noopener noreferrer";
             actions.append(link);
-            showMessage("Private export prepared (" + result.contactEnquiryCount + " enquiry records). Download it now; the signed link expires in 30 seconds and the stored file expires after 24 hours.");
+            const refresh = el("button", "admin-button", "Refresh request after download");
+            refresh.type = "button";
+            refresh.addEventListener("click", () => load());
+            actions.append(refresh);
+            showMessage("Private export prepared (" + result.contactEnquiryCount + " enquiry records). Download it now; the signed link expires in 30 seconds and the stored file expires after 24 hours. After downloading, refresh this request to record response delivery.");
           } catch (error) {
             showMessage(error.message, true);
           } finally {

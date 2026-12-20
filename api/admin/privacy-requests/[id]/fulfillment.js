@@ -134,7 +134,7 @@ export default async function (req, res) {
       const column = field;
       const tx = await db.transaction([
         {
-          sql: "WITH locked_privacy AS MATERIALIZED (SELECT id FROM privacy_requests WHERE id = $1 AND request_type = 'correction' AND status <> 'completed' FOR UPDATE), locked_contact AS MATERIALIZED (SELECT ci.id FROM contact_inquiries ci WHERE ci.id = $2 AND (lower(ci.email) = lower($3) OR EXISTS (SELECT 1 FROM privacy_requests pr WHERE pr.id = $1 AND pr.fulfilled_contact_id = ci.id)) FOR UPDATE) SELECT CASE WHEN EXISTS (SELECT 1 FROM locked_privacy) AND EXISTS (SELECT 1 FROM locked_contact) THEN 1 ELSE 1 / 0 END AS guard",
+          sql: "SELECT ci.id AS contact_id, pr.id AS privacy_id FROM contact_inquiries ci JOIN privacy_requests pr ON pr.id = $1 WHERE ci.id = $2 AND (lower(ci.email) = lower($3) OR pr.fulfilled_contact_id = ci.id) AND pr.request_type = 'correction' AND pr.status <> 'completed' FOR UPDATE OF ci, pr",
           params: [id, contactId, request.email]
         },
         {
@@ -196,7 +196,8 @@ export default async function (req, res) {
     console.error("admin.privacy.fulfilment.failed", {
       requestId: id,
       action,
-      code: /storage|s3/i.test(String(error?.message || "")) ? "storage_operation_failed" : "fulfilment_operation_failed"
+      code: /storage|s3/i.test(String(error?.message || "")) ? "storage_operation_failed" : "fulfilment_operation_failed",
+      error: String(error?.message || "unknown").slice(0, 180)
     });
     return res.status(500).json({ error: "The privacy fulfilment action could not be completed. No success has been recorded; refresh and try again." });
   }
