@@ -1,39 +1,68 @@
 # TRIPASCLE Design System
 
-## Brand direction
-Restrained editorial/engineering identity: warm paper, near-black surfaces, burnt-orange accent, deliberate geometry and explicit product maturity signals. Preserve TRIPASCLE and PEOPLE · IDEAS · IMPACT.
+## Art direction
+Name: Fieldwork / Engineered Humanism.
+
+The visual identity should feel like a serious independent technology studio grounded in real work: considered, tactile, precise and warm. It must not rely on generic AI-site conventions such as interchangeable black/purple gradients, oversized centred slogans, identical card grids, random glows, decorative dashboards or stock "AI brain" imagery.
+
+## Brand idea
+TRIPASCLE stands for PEOPLE · IDEAS · IMPACT. Its three-part geometric mark is a structural motif: three connected perspectives, not a decorative tech symbol. Use the motif sparingly in diagrams, section dividers, print assets and motion. Do not distort or reconstruct the approved wordmark.
+
+## Colour tokens
+- Evergreen / primary ink: #17332d
+- Evergreen / secondary: #24433b
+- Deep green: #102720
+- Mineral paper: #f2eee4
+- Warm stone: #e8e1d4
+- White: #fbf9f3
+- Oxidised terracotta / accent: #b75b40
+- Dark terracotta: #91452f
+- Muted ochre: #c2a16a
+- Sage: #a8b2a0
+- Muted text: #768078
+
+Use terracotta as a deliberate accent, not as a fill for every CTA or decorative element. Evergreen is the primary anchor; mineral paper is the default reading surface. Preserve accessible contrast.
 
 ## Typography
-- Archivo: primary sans-serif.
-- Instrument Serif: editorial accent and italic emphasis.
-- IBM Plex Mono: metadata, navigation labels and microcopy.
-- Fonts currently load through Google Fonts; this external request is disclosed in the privacy notice. A self-hosted strategy needs licence and deployment review.
+- Albert Sans: primary interface and body sans.
+- Newsreader: editorial emphasis, selected headings and short quotations.
+- IBM Plex Mono: metadata, status, technical labels and utility navigation.
 
-## Core colour tokens
-Ink #0a0a09; ink secondary #121210; ink tertiary #1c1b18; paper #f1eee7; paper secondary #e8e3d9; white #fffdf8; muted #a8a49a; accent #f36c27; accent dark #c94c16; line rgba(241,238,231,.14); dark line rgba(10,10,9,.15).
+Use hierarchy and line length before font size. Avoid making every heading oversized or every sentence an italic serif phrase. Do not use system fonts as the intended primary face. Fonts are currently requested from Google Fonts; this external request is disclosed in the Privacy Notice. Reconsider self-hosting after licence and source files are verified.
 
-## Layout and spacing
-- Maximum content width: 1320px.
-- Gutter: clamp(22px, 5.2vw, 84px), reduced to 22px on mobile.
-- Editorial grid layouts collapse at 760px; dense layouts adapt at 1000px and 440px.
-- Shared tokens and components live in public/theme.css; legal content styles live in public/legal.css.
+## Layout and composition
+- Maximum content width: 1360px.
+- Desktop gutter: clamp(22px, 5vw, 78px); mobile gutter: 22px.
+- Use asymmetry, editorial columns, long-form text, open space and varied image ratios.
+- Vary page rhythm; do not repeat a hero + slogan + four-card grid on every page.
+- Use cards only when comparing distinct work items. Prefer structured lists, case-study narratives and diagrams when they communicate better.
+- Mobile layouts must be deliberately recomposed, not merely stacked.
 
 ## Components and behaviour
-- Fixed navigation with desktop links and accessible mobile toggle.
-- Orange primary action and outlined quiet action.
-- Capability rows, portfolio cards and explicit maturity labels.
-- Contact and privacy forms with labels, native validation and live feedback.
-- Owner inbox uses restrained operations styling.
-- Reveal transitions are JavaScript-enhanced only; content remains visible without JS.
-- Reduced-motion preference disables reveal movement and transitions.
+- Evergreen sticky header with approved wordmark.
+- Mineral-paper hero and content surfaces; selected dark evergreen editorial sections.
+- Terracotta primary actions; restrained outlined secondary actions.
+- Product maturity always appears as readable text, not colour alone.
+- The founder portrait and brand assets already in public/ are the current project assets. Replace only with newly supplied, approved source assets; do not generate synthetic founder or team photography.
+- Reveal transitions remain progressive enhancement; content is visible if JavaScript fails.
+- Respect prefers-reduced-motion.
+- Contact and data-rights form names, consent semantics and API contracts are stable; visual changes must not rename them.
 
-## Accessibility conventions
-- Semantic landmarks and one h1 per page.
-- Inputs have associated labels.
-- Focus-visible outline uses orange accent.
-- Mobile menu state is reflected with aria-expanded; Escape closes it.
-- Do not communicate product maturity through colour alone; retain text labels.
-- Maintain contrast when changing text colours. Formal WCAG contrast measurement remains outstanding.
+## Human authorship and originality
+- Copy must be grounded in founder-approved facts, actual project artefacts and verifiable capabilities.
+- Never invent customers, testimonials, client logos, awards, certifications, performance metrics, employee biographies or production outcomes.
+- Mark work as concept, prototype, active development, demo or production only when the status is evidenced.
+- Do not copy another site's layout, illustrations, copy or brand assets. Use references for design principles, then produce original work.
+- Keep an asset register with source, creator, licence/permission, allowed use and attribution requirements for logos, portraits, photography, illustrations, fonts and video.
+- The founder and relevant content owner approve first-person copy, team profiles and public claims before release.
+
+## Accessibility and quality floor
+- Semantic landmarks, one primary h1 per page, useful heading order and descriptive link labels.
+- Associated form labels, visible focus, keyboard-operable navigation, sufficient contrast and reduced-motion support.
+- Images require meaningful alt text or empty alt for decorative imagery.
+- No horizontal overflow at narrow widths.
+- Validate keyboard navigation, reduced motion, image loading, internal links, page metadata and form states before deploy.
+- Formal WCAG contrast and independent assistive-technology review remain required before claiming conformance.
 
 ## Asset provenance
-The repository contains a brand mark, wordmark and founder portrait. Original source files and licence/assignment provenance are not included. Confirm ownership, font licence requirements and asset releases before commercial launch.
+Current project assets include public/brand-mark.svg, public/brand-wordmark.webp and public/founder-rajeshbabu.webp. Original source files, assignment/consent records and some licence evidence are not included. Confirm provenance and rights before commercial launch.
