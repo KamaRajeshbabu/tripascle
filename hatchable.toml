@@ -1,11 +1,54 @@
-# Daily private Postgres exports at 21:00 UTC (02:30 IST next day).
+# Scheduled private Postgres exports at 21:00 UTC (02:30 IST).
 [[cron]]
 path = "/api/jobs/daily-backup"
 schedule = "0 21 * * *"
+
+# Dispatch any queued notification at least hourly; public form handlers also request immediate dispatch.
+[[cron]]
+path = "/api/jobs/dispatch-notifications"
+schedule = "0 * * * *"
+
+# Private access exports are eligible for expiry after 24 hours; owner-selected record retention remains disabled until configured.
+[[cron]]
+path = "/api/jobs/retention-cleanup"
+schedule = "0 * * * *"
 
 [[config]]
 name = "owner_notification_email"
 type = "email"
 label = "Owner notification email"
-help = "Receives new contact and privacy-request alerts. The address must be allowed by the current Hatchable email plan."
+help = "Receives minimal enquiry/privacy alerts. On the current Hatchable plan, the recipient may need to be the owner, a collaborator or an address that has emailed the project first."
+required = false
+
+[[config]]
+name = "turnstile_site_key"
+type = "string"
+label = "Cloudflare Turnstile site key"
+help = "Optional public site key for server-verified anti-bot protection on contact and privacy forms. Configure this together with TURNSTILE_SECRET."
+maxlength = 200
+required = false
+
+[[secret]]
+name = "TURNSTILE_SECRET"
+required = false
+description = "Cloudflare Turnstile server-side Siteverify secret. Keep optional until the matching site key is configured."
+
+[[config]]
+name = "contact_retention_days"
+type = "number"
+label = "Resolved enquiry retention (days)"
+help = "Optional. Only resolved enquiries older than this many days are purged. Must be between 30 and 3650. Leave blank to disable automated enquiry purging."
+min = 30
+max = 3650
+integer = true
+required = false
+
+[[config]]
+name = "privacy_retention_days"
+type = "number"
+label = "Completed privacy request retention (days)"
+help = "Optional. Only completed/rejected privacy requests older than this many days are redacted. Must be between 30 and 3650. Leave blank to disable."
+min = 30
+max = 3650
+integer = true
 required = false

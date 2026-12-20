@@ -45,6 +45,9 @@
 .privacy-form .field label{color:var(--text-secondary)!important}
 .privacy-feedback{color:var(--text-secondary)}
 .privacy-feedback.success{color:#A8D2BC}.privacy-feedback.error{color:#FF9A86}
+.turnstile-slot{max-width:100%;overflow:hidden}
+.turnstile-slot iframe{max-width:100%}
+[data-turnstile-status]{margin:0;min-height:18px;font-size:11px}
 .footer-legal{border-color:var(--border-hairline)!important;color:var(--text-secondary)!important}
 .error-panel p{color:var(--text-secondary)!important}
 

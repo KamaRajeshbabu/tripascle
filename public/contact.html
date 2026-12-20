@@ -2,10 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0A0B0D">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; upgrade-insecure-requests"><meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Contact — TRIPASCLE</title><meta name="description" content="Discuss software engineering, applied AI, geospatial systems, workflow automation or a potential product partnership with TRIPASCLE."><meta property="og:type" content="website"><meta property="og:title" content="Contact — TRIPASCLE"><meta property="og:description" content="Discuss an engineering project or a potential venture partnership with TRIPASCLE."><meta property="og:url" content="https://tripascle-people.hatchable.site/contact"><meta property="og:image" content="https://tripascle-people.hatchable.site/brand-share.svg"><meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://tripascle-people.hatchable.site/contact"><link rel="icon" href="/brand-mark.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/legal.css"><script src="/site.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/theme.css"><link rel="stylesheet" href="/legal.css"><script src="/site.js" defer></script><script src="/antiabuse.js" defer></script>
 </head>
 <body>
 <header class="site-header" data-site-header><div class="nav-shell">
@@ -19,7 +19,7 @@
   <section class="page-hero"><div class="wrap"><div class="eyebrow">TRIPASCLE / Contact</div><h1>What needs to<br><em>work better?</em></h1><p class="lead">Tell us about the challenge, the people affected and what a useful outcome would look like. We'll review the context before suggesting a next step.</p></div></section>
   <section class="section"><div class="wrap contact-layout">
     <div class="contact-aside reveal"><div class="eyebrow">A considered first conversation</div><h2>Start with<br><em>the problem.</em></h2><p>We welcome conversations about software and product engineering, applied AI, geospatial data workflows, operational automation and early product partnerships.</p><div class="contact-note">PEOPLE · IDEAS · IMPACT<br>TRIPASCLE / INDIA</div></div>
-    <form class="contact-form reveal delay-1" data-contact-form>
+    <form class="contact-form reveal delay-1" data-contact-form data-turnstile-form="contact">
       <div class="field"><label for="name">Your name *</label><input id="name" name="name" type="text" autocomplete="name" placeholder="Name" maxlength="120" required></div>
       <div class="field"><label for="email">Work email *</label><input id="email" name="email" type="email" autocomplete="email" placeholder="you@company.com" maxlength="254" required></div>
       <div class="field"><label for="organization">Organisation</label><input id="organization" name="organization" type="text" autocomplete="organization" placeholder="Company or team" maxlength="160"></div>
@@ -30,6 +30,8 @@
         <label class="consent-option"><input type="checkbox" name="privacyConsent" required><span>I have read the <a href="/privacy" target="_blank" rel="noopener">Privacy Notice (v2026-12-20)</a> and agree that TRIPASCLE may use my details to respond to this enquiry. *</span></label>
         <label class="consent-option"><input type="checkbox" name="marketingConsent"><span>I would also like to receive occasional product and company updates. This is optional and can be withdrawn at any time.</span></label>
       </div>
+      <input type="hidden" name="turnstileToken" value="">
+      <div class="turnstile-slot" data-turnstile-slot></div><p class="form-feedback" data-turnstile-status aria-live="polite" role="status"></p>
       <p class="legal-line">Please do not include passwords, payment details or sensitive personal information in this form.</p>
       <div class="form-feedback" data-form-feedback aria-live="polite" role="status"></div>
       <div class="field full"><button class="button" type="submit">Send enquiry <span class="arrow">↗</span></button></div>

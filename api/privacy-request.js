@@ -1,4 +1,4 @@
-import { db, email as mailer, config } from "hatchable";
+import { db, scheduler, config } from "hatchable";
 
 export const access = "public";
 export const methods = ["POST"];
@@ -7,11 +7,9 @@ const KEY_PATTERN = /^[a-f0-9-]{32,36}$/i;
 const REQUEST_TYPES = new Set(["access", "correction", "deletion", "withdraw_consent"]);
 
 export default async function (req, res) {
-  res.setHeader("Cache-Control", "no-store");
-  res.setHeader("X-Content-Type-Options", "nosniff");
-  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
-
+  setApiHeaders(res);
   if (!sameOrigin(req)) return res.status(403).json({ error: "This request can only be submitted from the TRIPASCLE website." });
+
   const body = req.body && typeof req.body === "object" ? req.body : {};
   if (clean(body.website, 200)) return res.status(201).json({ ok: true });
 
@@ -28,14 +26,25 @@ export default async function (req, res) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return res.status(400).json({ error: "Enter a valid email address." });
   }
-  if (idempotencyKey && !KEY_PATTERN.test(idempotencyKey)) {
-    return res.status(400).json({ error: "The request retry key is invalid. Refresh the page and try again." });
+  if (!KEY_PATTERN.test(idempotencyKey)) {
+    return res.status(400).json({ error: "The secure retry key is missing or invalid. Refresh the page and try again." });
   }
 
   try {
-    if (idempotencyKey) {
-      const prior = await db.query("SELECT id FROM privacy_requests WHERE idempotency_key = $1 LIMIT 1", [idempotencyKey]);
-      if (prior.rows[0]) return res.status(201).json({ ok: true, reference: prior.rows[0].id.slice(0, 8), duplicate: true });
+    const captcha = await verifyOptionalTurnstile(body.turnstileToken, idempotencyKey, req, "privacy_request");
+    if (!captcha.ok) return res.status(captcha.status).json({ error: captcha.error });
+
+    const prior = await db.query(
+      "SELECT id FROM privacy_requests WHERE idempotency_key = $1 LIMIT 1",
+      [idempotencyKey]
+    );
+    if (prior.rows[0]) {
+      return res.status(201).json({
+        ok: true,
+        reference: prior.rows[0].id.slice(0, 8),
+        duplicate: true,
+        notificationQueued: true
+      });
     }
 
     const recent = await db.query(
@@ -47,52 +56,94 @@ export default async function (req, res) {
     }
 
     const result = await db.query(
-      "INSERT INTO privacy_requests (name, email, request_type, details, idempotency_key) VALUES ($1, $2, $3, $4, $5) RETURNING id",
-      [name, email, requestType, details, idempotencyKey || null]
+      `WITH new_request AS (
+         INSERT INTO privacy_requests (name, email, request_type, details, idempotency_key)
+         VALUES ($1, $2, $3, $4, $5)
+         RETURNING id
+       ), queued AS (
+         INSERT INTO notification_outbox (event_type, event_id)
+         SELECT 'privacy_request', id FROM new_request
+         ON CONFLICT (event_type, event_id) DO NOTHING
+         RETURNING id
+       )
+       SELECT new_request.id FROM new_request LEFT JOIN queued ON true`,
+      [name, email, requestType, details, idempotencyKey]
     );
-    const id = result.rows[0].id;
-    console.log("privacy.request.received", { id, requestType });
+    const id = result.rows[0]?.id;
+    if (!id) throw new Error("The privacy request was saved without a notification queue reference.");
 
-    let notificationConfigured = false;
-    let notificationSent = false;
     try {
-      const recipient = await config.get("owner_notification_email");
-      notificationConfigured = Boolean(recipient);
-      if (recipient) {
-        await mailer.send({
-          to: recipient,
-          subject: "New TRIPASCLE privacy request · " + id.slice(0, 8),
-          text: [
-            "A privacy request has been recorded.",
-            "Reference: " + id.slice(0, 8),
-            "Requester: " + name,
-            "Email: " + email,
-            "Request type: " + requestType,
-            "",
-            "Review this request in the authenticated TRIPASCLE owner inbox. Verify the requester's identity through an appropriate channel before completing an action."
-          ].join("\n"),
-          html: "<h2>New TRIPASCLE privacy request</h2><p><strong>Reference:</strong> " + escapeHtml(id.slice(0, 8)) +
-            "</p><p><strong>Requester:</strong> " + escapeHtml(name) +
-            "<br><strong>Email:</strong> " + escapeHtml(email) +
-            "<br><strong>Request type:</strong> " + escapeHtml(requestType) +
-            "</p><p>Review this request in the authenticated owner inbox. Verify identity before completing an action.</p>"
-        });
-        notificationSent = true;
-      }
-    } catch (notificationError) {
-      console.warn("privacy.notification.failed", { reference: id.slice(0, 8), message: String(notificationError?.message || "unknown").slice(0, 120) });
+      await scheduler.now("/api/jobs/dispatch-notifications", { source: "privacy" });
+    } catch (_) {
+      console.warn("privacy.notification_dispatch_deferred");
     }
 
-    return res.status(201).json({ ok: true, reference: id.slice(0, 8), notificationConfigured, notificationSent });
+    return res.status(201).json({
+      ok: true,
+      reference: id.slice(0, 8),
+      notificationQueued: true,
+      notificationDelivery: "pending"
+    });
   } catch (error) {
-    if (idempotencyKey) {
-      try {
-        const prior = await db.query("SELECT id FROM privacy_requests WHERE idempotency_key = $1 LIMIT 1", [idempotencyKey]);
-        if (prior.rows[0]) return res.status(201).json({ ok: true, reference: prior.rows[0].id.slice(0, 8), duplicate: true });
-      } catch (_) {}
-    }
-    console.error("privacy.request.failed", { message: String(error?.message || "unknown").slice(0, 180) });
+    try {
+      const prior = await db.query(
+        "SELECT id FROM privacy_requests WHERE idempotency_key = $1 LIMIT 1",
+        [idempotencyKey]
+      );
+      if (prior.rows[0]) {
+        return res.status(201).json({
+          ok: true,
+          reference: prior.rows[0].id.slice(0, 8),
+          duplicate: true,
+          notificationQueued: true
+        });
+      }
+    } catch (_) {}
+    console.error("privacy.request.failed", { code: safeErrorCode(error) });
     return res.status(500).json({ error: "We could not record your request right now. Please try again." });
+  }
+}
+
+async function verifyOptionalTurnstile(rawToken, idempotencyKey, req, expectedAction) {
+  let siteKey;
+  let secret;
+  try {
+    [siteKey, secret] = await Promise.all([
+      config.get("turnstile_site_key"),
+      config.get("TURNSTILE_SECRET")
+    ]);
+  } catch (_) {
+    return { ok: false, status: 503, error: "Form verification is temporarily unavailable. Please try again shortly." };
+  }
+
+  if (!siteKey && !secret) return { ok: true };
+  if (!siteKey || !secret) {
+    return { ok: false, status: 503, error: "Form verification has not been fully configured. Please contact the site owner." };
+  }
+
+  const token = clean(rawToken, 2048);
+  if (!token) return { ok: false, status: 400, error: "Complete the verification check before submitting." };
+
+  try {
+    const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        secret,
+        response: token,
+        idempotency_key: idempotencyKey
+      })
+    });
+    if (!response.ok) return { ok: false, status: 503, error: "Form verification is temporarily unavailable. Please retry." };
+    const result = await response.json();
+    const expectedHost = String(req.headers?.host || "").split(":")[0].toLowerCase();
+    if (!result.success || result.action !== expectedAction ||
+        String(result.hostname || "").toLowerCase() !== expectedHost) {
+      return { ok: false, status: 403, error: "The verification expired or could not be confirmed. Please complete it again." };
+    }
+    return { ok: true };
+  } catch (_) {
+    return { ok: false, status: 503, error: "Form verification is temporarily unavailable. Please retry." };
   }
 }
 
@@ -101,15 +152,11 @@ function clean(value, max) {
   return value.normalize("NFKC").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").trim().slice(0, max);
 }
 
-function escapeHtml(value) {
-  return String(value).replace(/[&<>"']/g, character => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  })[character]);
-}
-
 function sameOrigin(req) {
+  const fetchSite = String(req.headers?.["sec-fetch-site"] || "").toLowerCase();
+  if (fetchSite && !["same-origin", "same-site", "none"].includes(fetchSite)) return false;
   const origin = req.headers?.origin;
-  if (!origin) return true;
+  if (!origin) return fetchSite === "same-origin" || fetchSite === "same-site";
   try {
     const parsed = new URL(origin);
     const host = String(req.headers?.host || "").toLowerCase();
@@ -117,4 +164,16 @@ function sameOrigin(req) {
   } catch {
     return false;
   }
+}
+
+function setApiHeaders(res) {
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+}
+
+function safeErrorCode(error) {
+  const message = String(error?.message || "");
+  if (/duplicate|unique/i.test(message)) return "idempotency_conflict";
+  return "database_or_queue_error";
 }

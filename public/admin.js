@@ -178,11 +178,136 @@
       const needsFulfilment = ["access", "correction"].includes(item.request_type);
       if (needsFulfilment) {
         content.append(el("p", "admin-disclaimer", item.request_type === "access"
-          ? "This request stays open until a secure export and response-delivery workflow is available. Do not mark it completed."
-          : "This request stays open until the correction is applied and the response is recorded. Do not mark it completed."));
+          ? "Verify identity, prepare and download the private export, deliver it through the verified channel, then record delivery."
+          : "Verify identity, apply a field-level correction to the selected matching enquiry, then record response delivery."));
       }
 
+      if (item.identity_verification_method) content.append(el("div", "admin-meta", "Verification method: " + item.identity_verification_method));
+      if (item.export_created_at) content.append(el("div", "admin-meta", "Private export prepared: " + new Date(item.export_created_at).toLocaleString() + " · stored for up to 24 hours"));
+      if (item.correction_applied_at) content.append(el("div", "admin-meta", "Correction applied to " + (item.correction_field || "selected field") + " · " + new Date(item.correction_applied_at).toLocaleString()));
+      if (item.response_delivered_at) content.append(el("div", "admin-meta", "Response delivery recorded: " + new Date(item.response_delivered_at).toLocaleString()));
+
       const actions = el("div", "admin-card-actions");
+      const askIdentityVerification = () => {
+        if (!window.confirm("Confirm that you independently verified this person's identity through an appropriate channel before handling their personal data.")) return null;
+        const method = window.prompt("How was identity independently verified? Record the channel and reference, without entering identity-document numbers.");
+        return method && method.trim().length >= 8 ? method.trim() : null;
+      };
+
+      if (item.request_type === "access" && item.status !== "completed") {
+        const prepare = el("button", "admin-button", "Prepare private data export");
+        prepare.type = "button";
+        prepare.addEventListener("click", async () => {
+          const verificationMethod = askIdentityVerification();
+          if (!verificationMethod) return;
+          prepare.disabled = true;
+          try {
+            const result = await request("/api/admin/privacy-requests/" + encodeURIComponent(item.id) + "/fulfillment", {
+              method: "POST",
+              body: JSON.stringify({ action: "prepare_access_export", identityVerified: true, verificationMethod })
+            });
+            item.export_created_at = new Date().toISOString();
+            item.identity_verified_at = item.identity_verified_at || item.export_created_at;
+            item.identity_verification_method = verificationMethod;
+            const link = el("a", "admin-button", "Download private export · 30-second link");
+            link.href = result.url;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            actions.append(link);
+            showMessage("Private export prepared (" + result.contactEnquiryCount + " enquiry records). Download it now; the signed link expires in 30 seconds and the stored file expires after 24 hours.");
+          } catch (error) {
+            showMessage(error.message, true);
+          } finally {
+            prepare.disabled = false;
+          }
+        });
+        actions.append(prepare);
+      }
+
+      if (item.request_type === "correction" && item.status !== "completed") {
+        const related = Array.isArray(item.related_enquiries) ? item.related_enquiries : [];
+        const correctionCard = el("div", "admin-correction-controls");
+        const target = selectOptions(related.map(entry => [
+          entry.id,
+          new Date(entry.created_at).toLocaleString() + " · " + (entry.interest || "Enquiry")
+        ]), related[0]?.id || "", "Choose the enquiry to correct");
+        const field = selectOptions([
+          ["name", "Name"], ["email", "Email"], ["organization", "Organisation"],
+          ["interest", "Area of interest"], ["message", "Message"]
+        ], "name", "Choose the field to correct");
+        const value = document.createElement("input");
+        value.className = "admin-select";
+        value.type = "text";
+        value.maxLength = 5000;
+        value.placeholder = "Correct value";
+        value.setAttribute("aria-label", "Corrected value");
+        const apply = el("button", "admin-button", "Apply correction");
+        apply.type = "button";
+        apply.disabled = related.length === 0;
+        apply.addEventListener("click", async () => {
+          if (!target.value || !value.value.trim()) {
+            showMessage("Choose an enquiry and enter the corrected value.", true);
+            return;
+          }
+          const verificationMethod = askIdentityVerification();
+          if (!verificationMethod) return;
+          if (!window.confirm("Apply this field-level correction to the selected enquiry record?")) return;
+          apply.disabled = true;
+          try {
+            const result = await request("/api/admin/privacy-requests/" + encodeURIComponent(item.id) + "/fulfillment", {
+              method: "POST",
+              body: JSON.stringify({
+                action: "apply_correction",
+                identityVerified: true,
+                verificationMethod,
+                contactId: target.value,
+                field: field.value,
+                newValue: value.value
+              })
+            });
+            showMessage("The " + result.correctedField + " field was corrected. Record response delivery before completing this request.");
+            await load();
+          } catch (error) {
+            showMessage(error.message, true);
+          } finally {
+            apply.disabled = false;
+          }
+        });
+        correctionCard.append(target, field, value, apply);
+        actions.append(correctionCard);
+      }
+
+      const exportFresh = item.export_created_at && Date.now() - new Date(item.export_created_at).getTime() < 24 * 60 * 60 * 1000;
+      const hasFulfilmentEvidence = item.request_type === "access" ? Boolean(exportFresh) : Boolean(item.correction_applied_at);
+      if (needsFulfilment && hasFulfilmentEvidence && item.status !== "completed") {
+        const delivered = el("button", "admin-button", "Record response delivered");
+        delivered.type = "button";
+        delivered.addEventListener("click", async () => {
+          const confirmed = window.confirm(item.request_type === "access"
+            ? "Have you downloaded the export and delivered it only through a channel independently verified for the requester?"
+            : "Have you communicated the completed correction to the requester through an appropriate channel?");
+          if (!confirmed) return;
+          const deliveryMethod = window.prompt("Delivery channel (for example, verified email address):");
+          if (!deliveryMethod || deliveryMethod.trim().length < 5) return;
+          const deliveryNote = window.prompt("Record a brief delivery reference. Do not include the exported personal data itself:");
+          if (!deliveryNote || deliveryNote.trim().length < 8) return;
+          delivered.disabled = true;
+          try {
+            await request("/api/admin/privacy-requests/" + encodeURIComponent(item.id) + "/fulfillment", {
+              method: "POST",
+              body: JSON.stringify({ action: "mark_response_delivered", deliveryMethod: deliveryMethod.trim(), deliveryNote: deliveryNote.trim() })
+            });
+            showMessage("Response delivery recorded; privacy request marked completed.");
+            await load();
+          } catch (error) {
+            showMessage(error.message, true);
+          } finally {
+            delivered.disabled = false;
+          }
+        });
+        actions.append(delivered);
+      }
+
       const options = [["new", "New"], ["verifying", "Verifying"], ["in_progress", "In progress"]];
       if (!needsFulfilment) options.push(["completed", "Completed"]);
       if (needsFulfilment && item.status === "completed") {
@@ -192,6 +317,7 @@
       const status = selectOptions(options, item.status, "Privacy request status");
       status.addEventListener("change", async () => {
         let identityVerified = false;
+        let verificationMethod = "";
         if (status.value === "completed" && ["deletion", "withdraw_consent"].includes(item.request_type)) {
           const action = item.request_type === "deletion"
             ? "This will permanently delete matching contact enquiry records and redact this request. Backup copies expire separately under the 30-day retention cycle."
@@ -201,12 +327,18 @@
             status.value = item.status;
             return;
           }
+          verificationMethod = window.prompt("How was identity independently verified? Record the channel and reference, without entering identity-document numbers.") || "";
+          if (verificationMethod.trim().length < 8) {
+            status.value = item.status;
+            showMessage("Record the identity-verification method before completing this action.", true);
+            return;
+          }
         }
         status.disabled = true;
         try {
           const result = await request("/api/admin/privacy-requests/" + encodeURIComponent(item.id), {
             method: "PATCH",
-            body: JSON.stringify({ status: status.value, identityVerified })
+            body: JSON.stringify({ status: status.value, identityVerified, verificationMethod })
           });
           if (result.redacted) {
             showMessage("Primary enquiry records removed (" + (result.deletedEnquiries || 0) + "); request redacted. Backup copies remain subject to scheduled expiry.");

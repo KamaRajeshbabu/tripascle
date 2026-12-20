@@ -60,14 +60,20 @@ export default async function (req, res) {
   const specs = [
     {
       name: "contact_inquiries",
-      first: "SELECT id, name, email, organization, interest, message, created_at, status, updated_at, privacy_consent, privacy_notice_version, marketing_consent, marketing_consent_at FROM contact_inquiries WHERE created_at <= $1::timestamptz ORDER BY created_at, id LIMIT $2",
-      next: "SELECT id, name, email, organization, interest, message, created_at, status, updated_at, privacy_consent, privacy_notice_version, marketing_consent, marketing_consent_at FROM contact_inquiries WHERE created_at <= $1::timestamptz AND (created_at, id) > ($2::timestamptz, $3) ORDER BY created_at, id LIMIT $4",
+      first: "SELECT id, name, email, organization, interest, message, created_at, status, updated_at, privacy_consent, privacy_notice_version, privacy_consent_at, privacy_consent_purpose_hash, marketing_consent, marketing_consent_at FROM contact_inquiries WHERE created_at <= $1::timestamptz ORDER BY created_at, id LIMIT $2",
+      next: "SELECT id, name, email, organization, interest, message, created_at, status, updated_at, privacy_consent, privacy_notice_version, privacy_consent_at, privacy_consent_purpose_hash, marketing_consent, marketing_consent_at FROM contact_inquiries WHERE created_at <= $1::timestamptz AND (created_at, id) > ($2::timestamptz, $3) ORDER BY created_at, id LIMIT $4",
       cursor: row => [row.created_at, row.id]
     },
     {
       name: "privacy_requests",
-      first: "SELECT id, name, email, request_type, details, status, created_at, updated_at FROM privacy_requests WHERE created_at <= $1::timestamptz ORDER BY created_at, id LIMIT $2",
-      next: "SELECT id, name, email, request_type, details, status, created_at, updated_at FROM privacy_requests WHERE created_at <= $1::timestamptz AND (created_at, id) > ($2::timestamptz, $3) ORDER BY created_at, id LIMIT $4",
+      first: "SELECT id, name, email, request_type, details, status, created_at, updated_at, idempotency_key, identity_verified_at, export_storage_key, export_created_at, export_checksum_sha256, identity_verification_method, correction_applied_at, correction_field, fulfilled_contact_id, response_delivered_at, fulfillment_method, fulfillment_note, fulfilled_at FROM privacy_requests WHERE created_at <= $1::timestamptz ORDER BY created_at, id LIMIT $2",
+      next: "SELECT id, name, email, request_type, details, status, created_at, updated_at, idempotency_key, identity_verified_at, export_storage_key, export_created_at, export_checksum_sha256, identity_verification_method, correction_applied_at, correction_field, fulfilled_contact_id, response_delivered_at, fulfillment_method, fulfillment_note, fulfilled_at FROM privacy_requests WHERE created_at <= $1::timestamptz AND (created_at, id) > ($2::timestamptz, $3) ORDER BY created_at, id LIMIT $4",
+      cursor: row => [row.created_at, row.id]
+    },
+    {
+      name: "notification_outbox",
+      first: "SELECT id, event_type, event_id, status, attempts, next_attempt_at, lease_until, sent_at, last_error, created_at, updated_at FROM notification_outbox WHERE created_at <= $1::timestamptz ORDER BY created_at, id LIMIT $2",
+      next: "SELECT id, event_type, event_id, status, attempts, next_attempt_at, lease_until, sent_at, last_error, created_at, updated_at FROM notification_outbox WHERE created_at <= $1::timestamptz AND (created_at, id) > ($2::timestamptz, $3) ORDER BY created_at, id LIMIT $4",
       cursor: row => [row.created_at, row.id]
     },
     {
