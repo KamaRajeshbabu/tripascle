@@ -56,6 +56,7 @@ export default async function (req, res) {
     if (request.request_type === "deletion" && status === "completed") {
       const tx = await db.transaction([
         { sql: "DELETE FROM contact_inquiries WHERE lower(email) = lower($1)", params: [request.email] },
+        { sql: "UPDATE privacy_requests SET name = '[redacted]', email = 'redacted+' || id || '@invalid.local', details = '[redacted]', updated_at = now() WHERE lower(email) = lower($1) AND id <> $2", params: [request.email, id] },
         { sql: "UPDATE privacy_requests SET name = '[redacted]', email = 'redacted+' || id || '@invalid.local', details = '[redacted]', status = 'completed', identity_verified_at = now(), updated_at = now() WHERE id = $1", params: [id] },
         { sql: "INSERT INTO admin_audit_logs (actor_id, action, entity_type, entity_id) VALUES ($1, $2, $3, $4)", params: [String(req.member.id), "privacy.deletion_completed", "privacy_request", id] }
       ]);

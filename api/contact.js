@@ -4,7 +4,9 @@ export const access = "public";
 export const methods = ["POST"];
 
 const NOTICE_VERSION = "2026-12-20";
-const CONSENT_PURPOSE_HASH = "b2ff2e2b01311cc843f0becbbab7138af8c18420f91bc03545de6d69f420ba5c";
+// SHA-256 of the versioned consent purpose text:
+// "To receive and respond to an enquiry submitted through the TRIPASCLE website; record privacy acknowledgement and separately optional marketing consent."
+const CONSENT_PURPOSE_HASH = "35ea2e487189d49f69f39825db8ef672a5b24301aba6f853ddbdc34b8322e411";
 const KEY_PATTERN = /^[a-f0-9-]{32,36}$/i;
 
 export default async function (req, res) {
@@ -64,7 +66,7 @@ export default async function (req, res) {
       [name, email, organization, interest, message, NOTICE_VERSION, CONSENT_PURPOSE_HASH, marketingConsent, marketingAt, idempotencyKey || null]
     );
     const id = inserted.rows[0].id;
-    console.log("contact.inquiry.created", { id, interest, marketingConsent });
+    console.log("contact.inquiry.created", { id, interest, marketingConsent, noticeVersion: NOTICE_VERSION, purposeHash: CONSENT_PURPOSE_HASH });
 
     let notificationConfigured = false;
     let notificationSent = false;
