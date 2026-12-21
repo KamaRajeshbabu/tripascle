@@ -153,7 +153,7 @@ export default async function (req, res) {
         id: "hero_video",
         label: "Homepage Earth video asset",
         status: "blocked",
-        detail: "The homepage references /hero-earth-loop.mp4, but that file is absent from the current v32 project inventory. Upload and verify the optimized MP4 before launch."
+        detail: "The homepage references /hero-earth-loop.mp4, but the MP4 is not present in the current project file inventory. The source and optimized export are available in the Library; the Hatchable transfer has not completed. Upload and verify the media asset before launch."
       },
       {
         id: "database",

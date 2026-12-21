@@ -40,7 +40,7 @@
             submit.setAttribute("aria-disabled", "true");
             submit.title = "Form verification is being configured.";
           }
-          status(form, "Enquiry submissions are temporarily paused while the site owner configures anti-abuse verification.", true);
+          status(form, "Form submissions are temporarily paused while the site owner configures anti-abuse verification.", true);
         });
         return;
       }
