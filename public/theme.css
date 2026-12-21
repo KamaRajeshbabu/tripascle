@@ -622,3 +622,38 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .hero-blueprint .art-core{width:144px}
 }
 .command-item[aria-selected=true]{outline:1px solid var(--border-active);outline-offset:-1px}
+
+/* Earth video hero: same-origin media, no WebGL or third-party player. */
+.hero-video-frame{
+  position:relative;isolation:isolate;overflow:hidden;
+  border:1px solid var(--border-hairline);
+  border-radius:var(--radius-card);
+  background:#090B0E url('/hero-earth-poster.svg') center/cover no-repeat;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.hero-video{
+  position:absolute;inset:0;display:block;width:100%;height:100%;
+  object-fit:cover;object-position:center 48%;
+  background:transparent;
+}
+.hero-video-shade{
+  position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(10,11,13,.04) 38%,rgba(10,11,13,.2) 64%,rgba(10,11,13,.76) 100%);
+}
+.hero-video-caption{
+  position:absolute;left:16px;right:16px;bottom:14px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 13px;border:1px solid rgba(255,255,255,.14);
+  border-radius:var(--radius-control);
+  background:rgba(10,11,13,.48);color:var(--text-primary);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  font:9px var(--font-mono,monospace);letter-spacing:.075em;
+}
+.hero-video-caption span:last-child{color:var(--text-secondary);text-align:right}
+@media(max-width:760px){
+  .hero-video-caption{left:10px;right:10px;bottom:10px;padding:8px 10px;font-size:8px;gap:7px}
+}
+@media(prefers-reduced-motion:reduce){
+  .hero-video{display:none}
+  .hero-video-frame{background-image:url('/hero-earth-poster.svg')}
+}

@@ -137,7 +137,9 @@ async function verifyOptionalTurnstile(rawToken, idempotencyKey, req, expectedAc
     return { ok: false, status: 503, error: "Form verification is temporarily unavailable. Please try again shortly." };
   }
 
-  if (!siteKey && !secret) return { ok: true };
+  if (!siteKey && !secret) {
+    return { ok: false, status: 503, error: "Form verification is not configured yet. Please contact the site owner." };
+  }
   if (!siteKey || !secret) {
     return { ok: false, status: 503, error: "Form verification has not been fully configured. Please contact the site owner." };
   }

@@ -31,9 +31,16 @@
     .then(configuration => {
       if (!configuration.turnstileEnabled || !configuration.turnstileSiteKey) {
         forms.forEach(form => {
-          form.dataset.turnstileRequired = "false";
+          form.dataset.turnstileRequired = "true";
           const slot = form.querySelector("[data-turnstile-slot]");
           if (slot) slot.hidden = true;
+          const submit = form.querySelector('button[type="submit"]');
+          if (submit) {
+            submit.disabled = true;
+            submit.setAttribute("aria-disabled", "true");
+            submit.title = "Form verification is being configured.";
+          }
+          status(form, "Enquiry submissions are temporarily paused while the site owner configures anti-abuse verification.", true);
         });
         return;
       }

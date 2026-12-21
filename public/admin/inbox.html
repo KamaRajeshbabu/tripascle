@@ -38,6 +38,19 @@
     .admin-a{color:var(--accent-stone)}
     .command-trigger{margin-left:auto}
     @media(max-width:800px){.admin-wrap{width:calc(100% - 32px);padding-top:96px}.admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .readiness-panel{margin:0 0 24px;padding:20px;border:1px solid var(--border-hairline);border-radius:var(--radius-card);background:var(--bg-surface-2)}
+    .readiness-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}
+    .readiness-head h3{margin:0;font-size:19px;font-weight:500;letter-spacing:-.035em}
+    .readiness-head p{margin:7px 0 0}
+    .readiness-status,.readiness-tag{display:inline-flex;align-items:center;justify-content:center;min-height:28px;padding:5px 10px;border:1px solid var(--border-hairline);border-radius:999px;font:9px var(--mono);letter-spacing:.07em;text-transform:uppercase;white-space:nowrap}
+    .readiness-status[data-status="blocked"],.readiness-tag[data-status="blocked"]{border-color:rgba(224,109,68,.5);color:#F08A67}
+    .readiness-status[data-status="pass"],.readiness-tag[data-status="pass"]{border-color:rgba(122,154,139,.5);color:#A8C2B4}
+    .readiness-status[data-status="pending"],.readiness-tag[data-status="pending"]{border-color:rgba(194,161,106,.5);color:#D8B985}
+    .readiness-list{display:grid;gap:8px}
+    .readiness-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;padding:13px 14px;border:1px solid var(--border-hairline);border-radius:var(--radius-subpanel);background:var(--bg-surface-1)}
+    .readiness-row strong{display:block;font-size:12px;font-weight:600;margin-bottom:4px}
+    .readiness-row p{margin:0;color:var(--text-secondary);font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+    @media(max-width:600px){.readiness-head{display:block}.readiness-status{margin-top:10px}.readiness-row{grid-template-columns:1fr;gap:8px}.readiness-tag{justify-self:start}}
   </style>
 </head>
 <body>
@@ -66,7 +79,7 @@
       <div class="admin-message" id="admin-message" role="status" aria-live="polite"></div>
       <section class="admin-panel" id="panel-inquiries" role="tabpanel" aria-labelledby="tab-inquiries" tabindex="0"><div class="admin-list" id="inquiries-list"></div></section>
       <section class="admin-panel admin-hidden" id="panel-privacy" role="tabpanel" aria-labelledby="tab-privacy" tabindex="0"><div class="admin-list" id="privacy-list"></div></section>
-      <section class="admin-panel admin-hidden" id="panel-analytics" role="tabpanel" aria-labelledby="tab-analytics" tabindex="0"><div id="analytics-panel"></div></section>
+      <section class="admin-panel admin-hidden" id="panel-analytics" role="tabpanel" aria-labelledby="tab-analytics" tabindex="0"><section class="readiness-panel" aria-labelledby="readiness-heading"><div class="readiness-head"><div><h3 id="readiness-heading">Launch readiness</h3><p id="readiness-summary" class="admin-disclaimer">Checking configuration, backups and operational controls…</p></div><span class="readiness-status" id="readiness-status">Checking</span></div><div class="readiness-list" id="readiness-list" aria-live="polite"></div><p class="admin-disclaimer">This report separates verified application controls from setup that requires owner approval, provider credentials or an independent test environment. A green backup-integrity result is not a restore test.</p></section><div id="analytics-panel"></div></section>
     </section>
     <p class="admin-disclaimer">Data in this inbox may contain personal information. Only authorised operators should access it. Verify the requester's identity through an appropriate channel before completing a deletion or disclosing a copy of personal data. Audit records intentionally exclude email addresses and message content.</p>
     <div class="admin-footer">TRIPASCLE · PEOPLE · IDEAS · IMPACT · <a class="admin-a" href="/privacy">Privacy notice</a></div>

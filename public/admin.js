@@ -7,8 +7,12 @@
   const inquiryList = document.getElementById("inquiries-list");
   const privacyList = document.getElementById("privacy-list");
   const analyticsPanel = document.getElementById("analytics-panel");
+  const readinessPanel = document.getElementById("readiness-panel");
+  const readinessSummary = document.getElementById("readiness-summary");
+  const readinessStatus = document.getElementById("readiness-status");
+  const readinessList = document.getElementById("readiness-list");
 
-  let state = { inquiries: [], privacy: [], overview: null };
+  let state = { inquiries: [], privacy: [], overview: null, readiness: null };
 
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -51,16 +55,19 @@
       const results = await Promise.all([
         request("/api/admin/overview"),
         request("/api/admin/inquiries?limit=100"),
-        request("/api/admin/privacy-requests")
+        request("/api/admin/privacy-requests"),
+        request("/api/admin/readiness").catch(error => ({ readinessError: error.message || "Readiness could not be loaded." }))
       ]);
       state.overview = results[0];
       state.inquiries = results[1].inquiries || [];
       state.privacy = results[2].requests || [];
+      state.readiness = results[3];
       loginPanel.classList.add("admin-hidden");
       app.classList.remove("admin-hidden");
       renderStats();
       renderInquiries();
       renderPrivacy();
+      renderReadiness();
       renderAnalytics();
       showMessage(state.inquiries.length + " enquiries · " + state.privacy.length + " privacy requests.");
     } catch (error) {
@@ -363,6 +370,42 @@
       card.append(content, actions);
       privacyList.append(card);
     });
+  }
+
+  function renderReadiness() {
+    if (!readinessPanel || !readinessSummary || !readinessStatus || !readinessList) return;
+    readinessList.replaceChildren();
+
+    const readiness = state.readiness || {};
+    if (readiness.readinessError) {
+      readinessStatus.textContent = "Unavailable";
+      readinessStatus.dataset.status = "blocked";
+      readinessSummary.textContent = readiness.readinessError;
+      readinessList.append(el("p", "admin-empty", "Refresh the dashboard to retry the launch-readiness check."));
+      return;
+    }
+
+    const checks = Array.isArray(readiness.checks) ? readiness.checks : [];
+    const blockers = Number(readiness.blocker_count || 0);
+    const pending = Number(readiness.pending_count || 0);
+    readinessStatus.textContent = readiness.launch_ready ? "Ready for sign-off" : "Not ready";
+    readinessStatus.dataset.status = readiness.launch_ready ? "pass" : blockers ? "blocked" : "pending";
+    readinessSummary.textContent = readiness.launch_ready
+      ? "All recorded checks passed. Complete final owner review before making the project public."
+      : blockers + " blocking item(s) and " + pending + " owner decision(s) remain. The current project should not be publicly launched yet.";
+
+    checks.forEach(check => {
+      const row = el("article", "readiness-row");
+      const copy = el("div");
+      copy.append(el("strong", "", check.label || check.id || "Readiness check"));
+      copy.append(el("p", "", check.detail || "No additional detail."));
+      const status = el("span", "readiness-tag", String(check.status || "pending").replace(/_/g, " "));
+      status.dataset.status = ["pass", "blocked", "pending"].includes(check.status) ? check.status : "pending";
+      row.append(copy, status);
+      readinessList.append(row);
+    });
+
+    if (!checks.length) readinessList.append(el("p", "admin-empty", "No readiness checks were returned."));
   }
 
   function renderAnalytics() {
