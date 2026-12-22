@@ -2,7 +2,7 @@
 
 **Project:** TRIPASCLE — People · Ideas · Impact  
 **Runtime:** Hatchable static hosting + V8 API handlers + PostgreSQL  
-**Baseline:** v34 before this pass; this document is updated with the v35 performance release.
+**Baseline:** v34 before this pass; v35 added the performance features and v36 tightened cursor query predicates for index selection.
 
 ## Product and workload profile
 

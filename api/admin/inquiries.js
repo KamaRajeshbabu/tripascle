@@ -20,14 +20,23 @@ export default async function (req, res) {
       return res.status(400).json({ error: "The enquiry page cursor is invalid. Refresh the inbox and retry." });
     }
 
+    const parameters = [];
+    let cursorFilter = "";
+    if (cursorCreatedAt) {
+      parameters.push(cursorCreatedAt, cursorId);
+      cursorFilter = "WHERE (created_at, id) < ($1::timestamptz, $2::text)";
+    }
+    parameters.push(limit + 1);
+    const limitPlaceholder = "$" + parameters.length;
+
     const { rows } = await db.query(
       `SELECT id, name, email, organization, interest, message, status,
               privacy_notice_version, marketing_consent, created_at, updated_at
          FROM contact_inquiries
-        WHERE ($1::timestamptz IS NULL OR (created_at, id) < ($1::timestamptz, $2::text))
+         ${cursorFilter}
         ORDER BY created_at DESC, id DESC
-        LIMIT $3`,
-      [cursorCreatedAt || null, cursorId || null, limit + 1]
+        LIMIT ${limitPlaceholder}`,
+      parameters
     );
 
     const inquiries = rows.slice(0, limit);

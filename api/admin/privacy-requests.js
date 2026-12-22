@@ -24,6 +24,22 @@ export default async function (req, res) {
   }
 
   try {
+    // Build only validated predicates, keeping the indexed cursor/status paths sargable.
+    const parameters = [];
+    const filters = [];
+    if (status) {
+      parameters.push(status);
+      filters.push("pr.status = $" + parameters.length);
+    }
+    if (cursorCreatedAt) {
+      parameters.push(cursorCreatedAt, cursorId);
+      const timestampParameter = parameters.length - 1;
+      filters.push("(pr.created_at, pr.id) < ($" + timestampParameter + "::timestamptz, $" + (timestampParameter + 1) + "::text)");
+    }
+    parameters.push(limit + 1);
+    const limitPlaceholder = "$" + parameters.length;
+    const where = filters.length ? "WHERE " + filters.join(" AND ") : "";
+
     // Page the parent records first, then fetch all related enquiries in two set-based joins.
     // This avoids one correlated enquiry lookup per privacy request and keeps the response bounded.
     const result = await db.query(
@@ -35,10 +51,9 @@ export default async function (req, res) {
                 pr.response_delivered_at, pr.fulfillment_method, pr.fulfilled_at,
                 pr.fulfilled_contact_id
            FROM privacy_requests pr
-          WHERE ($1::text IS NULL OR pr.status = $1)
-            AND ($2::timestamptz IS NULL OR (pr.created_at, pr.id) < ($2::timestamptz, $3::text))
+           ${where}
           ORDER BY pr.created_at DESC, pr.id DESC
-          LIMIT $4
+          LIMIT ${limitPlaceholder}
        ),
        related AS (
          SELECT p.id AS privacy_id, ci.id, ci.created_at, ci.interest, ci.organization
@@ -71,7 +86,7 @@ export default async function (req, res) {
          FROM page p
          LEFT JOIN related_aggregates a ON a.privacy_id = p.id
         ORDER BY p.created_at DESC, p.id DESC`,
-      [status || null, cursorCreatedAt || null, cursorId || null, limit + 1]
+      parameters
     );
 
     const requests = result.rows.slice(0, limit);
