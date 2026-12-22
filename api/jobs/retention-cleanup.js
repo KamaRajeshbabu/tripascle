@@ -98,12 +98,26 @@ export default async function (req, res) {
     redactedPrivacyRequests = result.rows[0]?.count || 0;
   }
 
+  // Aggregate performance telemetry is operational data, not customer content.
+  // Keep a bounded 90-day window to prevent daily metric buckets growing indefinitely.
+  let prunedPerformanceDays = 0;
+  try {
+    const pruned = await db.query(
+      "DELETE FROM web_vitals_daily WHERE viewed_on < current_date - interval '90 days'"
+    );
+    prunedPerformanceDays = Number(pruned.rowCount || 0);
+  } catch (error) {
+    // Older deployments may not have the telemetry migration yet.
+    if (!/web_vitals_daily/i.test(String(error?.message || ""))) throw error;
+  }
+
   console.log("retention.completed", {
     contactRetentionConfigured: Boolean(contactDays),
     privacyRetentionConfigured: Boolean(privacyDays),
     expiredExports,
     purgedEnquiries,
-    redactedPrivacyRequests
+    redactedPrivacyRequests,
+    prunedPerformanceDays
   });
   return res.json({
     ok: true,

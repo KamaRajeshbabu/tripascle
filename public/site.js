@@ -270,7 +270,12 @@
         event.preventDefault(); window.location.href = visible[selected][1];
       }
     });
-    input.addEventListener("input", () => { selected = 0; render(); });
+    let searchDebounce = 0;
+    input.addEventListener("input", () => {
+      selected = 0;
+      window.clearTimeout(searchDebounce);
+      searchDebounce = window.setTimeout(render, 90);
+    });
     dialog.addEventListener("click", event => {
       if (event.target === dialog) dialog.close();
     });

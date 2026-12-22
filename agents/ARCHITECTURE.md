@@ -89,6 +89,17 @@ Hatchable admin collaborator -> edge `access='admin'` -> admin APIs -> PostgreSQ
 
 `GET /api/health` checks database reachability and whether the latest completed backup is recent. Hatchable logs are available. No external uptime monitor, alert receiver, error-tracking provider, load test or WAF/IP throttle is configured.
 
+## Performance and measurement
+
+See `agents/PERFORMANCE.md` for the full performance decision matrix and platform constraints.
+
+- Public pages are static HTML served through Hatchable's built-in static CDN; no SPA or build-time renderer is required for the current information architecture.
+- Existing assets already use WebP for raster wordmark/portrait and SVG for vector marks/poster. Below-fold founder imagery is lazy-loaded with async decoding; above-fold identity remains eager.
+- The owner inbox uses request de-duplication, parallel independent data reads, bounded keyset pagination and set-based privacy-request joins. The UI uses native DOM updates and page-specific scripts; it does not carry a React reconciliation/runtime cost.
+- A first-party, privacy-reduced Web Vitals collector aggregates daily LCP/CLS/TTFB and an explicitly labelled interaction-duration proxy. Do Not Track and preview traffic are excluded. Aggregate metrics are backed up and pruned after 90 days.
+- The existing notification outbox + scheduler remains the durable async-work pattern. Turnstile Siteverify is bounded by an 8-second request timeout.
+- Brotli/Gzip negotiation, immutable CDN TTLs, Redis, OpenTelemetry exporters, DB pool sizes, region placement and app replica counts are hosting/provider-managed or not exposed by this project. Do not claim they are enabled without response-header/provider evidence.
+
 ## UI system and interactions
 
 - Current deployed visual system: Obsidian/Stone/Terracotta, using #0A0B0D, #111317, #181B20, #F5F4F0, #A0A3AB, #E06D44, #7A9A8B and #E6E1D6. This is the production source of truth.

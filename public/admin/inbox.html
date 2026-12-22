@@ -51,6 +51,15 @@
     .readiness-row strong{display:block;font-size:12px;font-weight:600;margin-bottom:4px}
     .readiness-row p{margin:0;color:var(--text-secondary);font-size:11px;line-height:1.6;overflow-wrap:anywhere}
     @media(max-width:600px){.readiness-head{display:block}.readiness-status{margin-top:10px}.readiness-row{grid-template-columns:1fr;gap:8px}.readiness-tag{justify-self:start}}
+    .admin-loading{padding:22px;border:1px solid var(--border-hairline);border-radius:var(--radius-card);background:var(--bg-surface-1)}
+    .admin-skeleton-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
+    .admin-skeleton-stack{display:grid;gap:8px;margin:12px 0}
+    .admin-skeleton-block{display:block;min-height:78px;border:1px solid var(--border-hairline);border-radius:var(--radius-subpanel);background:linear-gradient(100deg,rgba(255,255,255,.035) 20%,rgba(255,255,255,.09) 38%,rgba(255,255,255,.035) 56%);background-size:220% 100%;animation:admin-shimmer 1.45s ease-in-out infinite}
+    .admin-skeleton-stack .admin-skeleton-block{min-height:58px}
+    .admin-load-more{width:100%;min-height:48px}
+    @keyframes admin-shimmer{to{background-position-x:-220%}}
+    @media(max-width:800px){.admin-skeleton-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(prefers-reduced-motion:reduce){.admin-skeleton-block{animation:none}}
   </style>
 </head>
 <body>
@@ -64,6 +73,12 @@
       <div><div class="eyebrow">Restricted workspace / TRIPASCLE</div><h1 class="admin-title">Owner inbox<span style="color:var(--accent)">.</span></h1><p class="admin-sub">Enquiries, privacy requests, aggregate traffic and database backup history. This page shell is public; all data APIs require the project owner or an admin collaborator.</p></div>
       <div class="admin-actions"><button class="admin-button" id="refresh-button" type="button">Refresh data ↻</button><a class="admin-button" href="/">Back to site ↗</a></div>
     </div>
+    <section class="admin-loading" id="admin-loading" role="status" aria-live="polite" aria-busy="true">
+      <div class="admin-meta">LOADING OWNER DATA</div>
+      <div class="admin-skeleton-grid" aria-hidden="true"><i class="admin-skeleton-block"></i><i class="admin-skeleton-block"></i><i class="admin-skeleton-block"></i><i class="admin-skeleton-block"></i></div>
+      <div class="admin-skeleton-stack" aria-hidden="true"><i class="admin-skeleton-block"></i><i class="admin-skeleton-block"></i><i class="admin-skeleton-block"></i></div>
+      <span class="admin-meta">Checking secure data access and loading the owner workspace…</span>
+    </section>
     <section class="admin-login admin-hidden" id="admin-login">
       <div class="eyebrow">Authentication required</div><h2 style="font-size:25px;letter-spacing:-.05em">Sign in with the TRIPASCLE project owner account.</h2>
       <p class="admin-sub">The inbox uses the hosting platform's signed identity and role checks. It does not ask you to create or store another password.</p>

@@ -7,12 +7,15 @@
   const inquiryList = document.getElementById("inquiries-list");
   const privacyList = document.getElementById("privacy-list");
   const analyticsPanel = document.getElementById("analytics-panel");
+  const loadingPanel = document.getElementById("admin-loading");
   const readinessPanel = document.getElementById("readiness-panel");
   const readinessSummary = document.getElementById("readiness-summary");
   const readinessStatus = document.getElementById("readiness-status");
   const readinessList = document.getElementById("readiness-list");
 
-  let state = { inquiries: [], privacy: [], overview: null, readiness: null };
+  let state = { inquiries: [], privacy: [], overview: null, readiness: null, inquiryCursor: null, privacyCursor: null, inquiryLoadingMore: false, privacyLoadingMore: false };
+  const inFlightGets = new Map();
+  let loadPromise = null;
 
   const el = (tag, className, text) => {
     const node = document.createElement(tag);
@@ -27,51 +30,130 @@
   };
 
   async function request(path, options = {}) {
-    const response = await fetch(path, {
-      credentials: "same-origin",
-      redirect: "manual",
-      cache: "no-store",
-      ...options,
-      headers: { "Content-Type": "application/json", ...(options.headers || {}) }
-    });
+    const method = String(options.method || "GET").toUpperCase();
+    const dedupeKey = method === "GET" ? path : null;
+    if (dedupeKey && inFlightGets.has(dedupeKey)) return inFlightGets.get(dedupeKey);
 
-    if (response.status === 401 || response.type === "opaqueredirect") {
-      const body = response.status === 401 ? await response.json().catch(() => ({})) : {};
-      loginPanel.classList.remove("admin-hidden");
-      app.classList.add("admin-hidden");
-      if (body.login_url) loginLink.href = body.login_url;
-      throw new Error("Sign in with the TRIPASCLE project owner account to continue.");
+    const operation = (async () => {
+      const response = await fetch(path, {
+        credentials: "same-origin",
+        redirect: "manual",
+        cache: "no-store",
+        ...options,
+        headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+      });
+
+      if (response.status === 401 || response.type === "opaqueredirect") {
+        const body = response.status === 401 ? await response.json().catch(() => ({})) : {};
+        if (loadingPanel) loadingPanel.hidden = true;
+        loginPanel.classList.remove("admin-hidden");
+        app.classList.add("admin-hidden");
+        if (body.login_url) loginLink.href = body.login_url;
+        throw new Error("Sign in with the TRIPASCLE project owner account to continue.");
+      }
+      if (response.status === 403) throw new Error("This account does not have owner/admin access to this project.");
+
+      const body = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(body.error || "The request failed. Try again.");
+      return body;
+    })();
+
+    if (dedupeKey) inFlightGets.set(dedupeKey, operation);
+    try {
+      return await operation;
+    } finally {
+      if (dedupeKey && inFlightGets.get(dedupeKey) === operation) inFlightGets.delete(dedupeKey);
     }
-    if (response.status === 403) throw new Error("This account does not have owner/admin access to this project.");
-
-    const body = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(body.error || "The request failed. Try again.");
-    return body;
   }
 
   async function load() {
-    showMessage("Loading secure operations data…");
+    if (loadPromise) return loadPromise;
+    loadPromise = (async () => {
+      if (loadingPanel) {
+        loadingPanel.hidden = false;
+        loadingPanel.setAttribute("aria-busy", "true");
+      }
+      showMessage("Loading secure operations data…");
+      try {
+        const results = await Promise.all([
+          request("/api/admin/overview"),
+          request("/api/admin/inquiries?limit=30"),
+          request("/api/admin/privacy-requests?limit=20"),
+          request("/api/admin/readiness").catch(error => ({ readinessError: error.message || "Readiness could not be loaded." }))
+        ]);
+        state.overview = results[0];
+        state.inquiries = results[1].inquiries || [];
+        state.privacy = results[2].requests || [];
+        state.inquiryCursor = results[1].nextCursor || null;
+        state.privacyCursor = results[2].nextCursor || null;
+        state.readiness = results[3];
+        loginPanel.classList.add("admin-hidden");
+        app.classList.remove("admin-hidden");
+        renderStats();
+        renderInquiries();
+        renderPrivacy();
+        renderReadiness();
+        renderAnalytics();
+        showMessage(state.inquiries.length + " enquiries loaded · " + state.privacy.length + " privacy requests loaded.");
+      } catch (error) {
+        showMessage(error.message || "Could not load the owner inbox.", true);
+      } finally {
+        if (loadingPanel) {
+          loadingPanel.hidden = true;
+          loadingPanel.setAttribute("aria-busy", "false");
+        }
+      }
+    })();
     try {
-      const results = await Promise.all([
-        request("/api/admin/overview"),
-        request("/api/admin/inquiries?limit=100"),
-        request("/api/admin/privacy-requests"),
-        request("/api/admin/readiness").catch(error => ({ readinessError: error.message || "Readiness could not be loaded." }))
-      ]);
-      state.overview = results[0];
-      state.inquiries = results[1].inquiries || [];
-      state.privacy = results[2].requests || [];
-      state.readiness = results[3];
-      loginPanel.classList.add("admin-hidden");
-      app.classList.remove("admin-hidden");
-      renderStats();
-      renderInquiries();
-      renderPrivacy();
-      renderReadiness();
-      renderAnalytics();
-      showMessage(state.inquiries.length + " enquiries · " + state.privacy.length + " privacy requests.");
+      return await loadPromise;
+    } finally {
+      loadPromise = null;
+    }
+  }
+
+  async function loadMoreInquiries() {
+    if (!state.inquiryCursor || state.inquiryLoadingMore) return;
+    state.inquiryLoadingMore = true;
+    renderInquiries();
+    try {
+      const query = new URLSearchParams({
+        limit: "30",
+        cursor_created_at: state.inquiryCursor.created_at,
+        cursor_id: state.inquiryCursor.id
+      });
+      const result = await request("/api/admin/inquiries?" + query.toString());
+      const known = new Set(state.inquiries.map(item => item.id));
+      (result.inquiries || []).forEach(item => { if (!known.has(item.id)) state.inquiries.push(item); });
+      state.inquiryCursor = result.nextCursor || null;
+      showMessage(state.inquiries.length + " enquiries loaded.");
     } catch (error) {
-      showMessage(error.message || "Could not load the owner inbox.", true);
+      showMessage(error.message || "Could not load more enquiries.", true);
+    } finally {
+      state.inquiryLoadingMore = false;
+      renderInquiries();
+    }
+  }
+
+  async function loadMorePrivacy() {
+    if (!state.privacyCursor || state.privacyLoadingMore) return;
+    state.privacyLoadingMore = true;
+    renderPrivacy();
+    try {
+      const query = new URLSearchParams({
+        limit: "20",
+        cursor_created_at: state.privacyCursor.created_at,
+        cursor_id: state.privacyCursor.id
+      });
+      const result = await request("/api/admin/privacy-requests?" + query.toString());
+      const known = new Set(state.privacy.map(item => item.id));
+      (result.requests || []).forEach(item => { if (!known.has(item.id)) state.privacy.push(item); });
+      state.privacyCursor = result.nextCursor || null;
+      showMessage(state.privacy.length + " privacy requests loaded.");
+    } catch (error) {
+      showMessage(error.message || "Could not load more privacy requests.", true);
+    } finally {
+      state.privacyLoadingMore = false;
+      renderPrivacy();
     }
   }
 
@@ -161,6 +243,14 @@
       card.append(content, actions);
       inquiryList.append(card);
     });
+
+    if (state.inquiryCursor) {
+      const more = el("button", "admin-button admin-load-more", state.inquiryLoadingMore ? "Loading enquiries…" : "Load more enquiries");
+      more.type = "button";
+      more.disabled = state.inquiryLoadingMore;
+      more.addEventListener("click", loadMoreInquiries);
+      inquiryList.append(more);
+    }
   }
 
   function renderPrivacy() {
@@ -370,6 +460,14 @@
       card.append(content, actions);
       privacyList.append(card);
     });
+
+    if (state.privacyCursor) {
+      const more = el("button", "admin-button admin-load-more", state.privacyLoadingMore ? "Loading requests…" : "Load more privacy requests");
+      more.type = "button";
+      more.disabled = state.privacyLoadingMore;
+      more.addEventListener("click", loadMorePrivacy);
+      privacyList.append(more);
+    }
   }
 
   function renderReadiness() {
@@ -433,6 +531,38 @@
       table.append(body);
       analyticsPanel.append(table);
     }
+
+    analyticsPanel.append(el("h3", "", "Real-user performance · last 7 days"));
+    const vitals = Array.isArray(overview.web_vitals_7d) ? overview.web_vitals_7d : [];
+    if (!vitals.length) {
+      analyticsPanel.append(el("p", "admin-empty", "Performance samples will appear after real visitors use the updated site."));
+    } else {
+      const grouped = new Map();
+      vitals.forEach(sample => {
+        const key = sample.page_path + "|" + sample.metric_name;
+        if (!grouped.has(key)) grouped.set(key, { path: sample.page_path, metric: sample.metric_name, good: 0, needs_improvement: 0, poor: 0, samples: 0 });
+        const row = grouped.get(key);
+        const bucket = ["good", "needs_improvement", "poor"].includes(sample.bucket) ? sample.bucket : "poor";
+        const count = Number(sample.samples || 0);
+        row[bucket] += count;
+        row.samples += count;
+      });
+      const vitalsTable = el("table", "admin-table");
+      const vitalsHead = el("thead");
+      const vitalsHeader = el("tr");
+      ["Page", "Metric", "Good", "Needs work", "Poor", "Samples"].forEach(label => vitalsHeader.append(el("th", "", label)));
+      vitalsHead.append(vitalsHeader);
+      const vitalsBody = el("tbody");
+      grouped.forEach(row => {
+        const tr = el("tr");
+        const metricLabel = row.metric === "INP_PROXY" ? "Interaction delay (proxy)" : row.metric;
+        [row.path, metricLabel, row.good, row.needs_improvement, row.poor, row.samples].forEach(value => tr.append(el("td", "", value)));
+        vitalsBody.append(tr);
+      });
+      vitalsTable.append(vitalsHead, vitalsBody);
+      analyticsPanel.append(vitalsTable);
+    }
+    analyticsPanel.append(el("p", "admin-disclaimer", "Aggregated first-party samples only. Interaction delay is a maximum Event Timing proxy, not the official INP metric. Small samples are directional, not a performance guarantee."));
 
     analyticsPanel.append(el("h3", "", "Private database snapshots · latest 5"));
     const backups = overview.recent_backups || [];

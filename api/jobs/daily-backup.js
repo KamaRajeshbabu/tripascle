@@ -93,6 +93,12 @@ export default async function (req, res) {
       first: "SELECT id, storage_key, checksum_sha256, row_counts, status, created_at FROM backup_runs WHERE created_at <= $1::timestamptz ORDER BY created_at, id LIMIT $2",
       next: "SELECT id, storage_key, checksum_sha256, row_counts, status, created_at FROM backup_runs WHERE created_at <= $1::timestamptz AND (created_at, id) > ($2::timestamptz, $3) ORDER BY created_at, id LIMIT $4",
       cursor: row => [row.created_at, row.id]
+    },
+    {
+      name: "web_vitals_daily",
+      first: "SELECT page_path, viewed_on, metric_name, bucket, sample_count, updated_at FROM web_vitals_daily WHERE updated_at <= $1::timestamptz ORDER BY viewed_on, page_path, metric_name, bucket LIMIT $2",
+      next: "SELECT page_path, viewed_on, metric_name, bucket, sample_count, updated_at FROM web_vitals_daily WHERE updated_at <= $1::timestamptz AND (viewed_on, page_path, metric_name, bucket) > ($2::date, $3, $4, $5) ORDER BY viewed_on, page_path, metric_name, bucket LIMIT $6",
+      cursor: row => [row.viewed_on, row.page_path, row.metric_name, row.bucket]
     }
   ];
 

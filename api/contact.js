@@ -173,6 +173,7 @@ async function verifyOptionalTurnstile(rawToken, idempotencyKey, req, expectedAc
     const response = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      signal: AbortSignal.timeout(8000),
       body: JSON.stringify({
         secret,
         response: token,
