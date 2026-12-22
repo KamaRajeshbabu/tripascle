@@ -82,6 +82,13 @@
   if (form) {
     const feedback = form.querySelector("[data-form-feedback]");
     const submit = form.querySelector('button[type="submit"]');
+    const submitLabelNode = submit ? Array.from(submit.childNodes).find(node => node.nodeType === Node.TEXT_NODE) : null;
+    const setSubmitLabel = label => {
+      if (!submit) return;
+      if (submitLabelNode) submitLabelNode.textContent = label;
+      else submit.textContent = label;
+    };
+    let sentResetTimer = 0;
     const topic = new URLSearchParams(location.search).get("topic");
     let idempotencyKey = makeIdempotencyKey();
     if (topic === "akshara" && form.elements.interest) {
@@ -107,9 +114,11 @@
       data.marketingConsent = form.elements.marketingConsent.checked;
       data.idempotencyKey = idempotencyKey;
 
+      window.clearTimeout(sentResetTimer);
+      submit.classList.remove("is-sent");
       submit.disabled = true;
       submit.setAttribute("aria-busy", "true");
-      submit.textContent = "Sending…";
+      setSubmitLabel("Sending…");
       feedback.textContent = "";
       feedback.className = "form-feedback";
       try {
@@ -125,13 +134,22 @@
         idempotencyKey = makeIdempotencyKey();
         feedback.textContent = "Your enquiry has been received. Reference: " + result.reference + ".";
         feedback.classList.add("success");
+        setSubmitLabel("Sent ✓");
+        submit.classList.add("is-sent");
       } catch (error) {
         feedback.textContent = error.message || "Something went wrong. Please retry.";
         feedback.classList.add("error");
       } finally {
         submit.disabled = false;
         submit.removeAttribute("aria-busy");
-        submit.textContent = "Send enquiry ↗";
+        if (feedback.classList.contains("success")) {
+          sentResetTimer = window.setTimeout(() => {
+            setSubmitLabel("Send enquiry ");
+            submit.classList.remove("is-sent");
+          }, 1500);
+        } else {
+          setSubmitLabel("Send enquiry ");
+        }
       }
     });
   }

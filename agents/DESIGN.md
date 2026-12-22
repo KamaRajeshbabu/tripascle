@@ -67,3 +67,46 @@ Use hierarchy and line length before font size. Avoid making every heading overs
 
 ## Asset provenance
 Current project assets include public/brand-mark.svg, public/brand-wordmark.webp and public/founder-rajeshbabu.webp (Studio profile use only; intentionally absent from the homepage). Original source files, assignment/consent records and some licence evidence are not included. Confirm provenance and rights before commercial launch.
+
+## Design intelligence and external references
+
+These repositories are a reviewed knowledge set, not a package list. Use their principles where they strengthen a real TRIPASCLE journey; do not copy their layouts, artwork, sample content or distinctive visual language. No third-party code, fonts, imagery or runtime packages were imported during this design pass.
+
+### Highest-value methods
+- [heydamir/unslop](https://github.com/heydamir/unslop): use its audit → art direction → focused passes sequence. Call out generic styling and fix hierarchy, spacing, type, copy and details before decorating.
+- [pbakaus/impeccable](https://github.com/pbakaus/impeccable): use targeted critique, accessibility/performance review, responsive adaptation and hardening as quality gates. Prefer one component or journey per iteration over unbounded redesign.
+- [enesozturk/dimensional-drawing](https://github.com/enesozturk/dimensional-drawing): document important components with measured anatomy, spacing, layers and tokens. Unknown values stay TBD; never invent dimensions.
+- [shadcn-ui/ui](https://github.com/shadcn-ui/ui): reuse the principles of semantic primitives, explicit states and composable components, not the React/Tailwind implementation.
+- [kevintngo/looseleaf](https://github.com/kevintngo/looseleaf): keep decoration separate from real DOM labels and controls; retain keyboard, focus, contrast, touch-target and reduced-motion behaviour.
+
+### Selective interaction and visual references
+- [greensock/GSAP](https://github.com/greensock/GSAP): reference for precise sequencing and responsive/reduced-motion-aware movement. The current site needs only native CSS transitions; do not add GSAP solely for micro-interactions.
+- [bilalgursen/liquid-glass](https://github.com/bilalgursen/liquid-glass): study explicit action states such as Press, Travel and Sending → Sent. Do not introduce glass materials or React/WebGL dependencies as a site-wide treatment.
+- [DavidHDev/canvas-ui](https://github.com/DavidHDev/canvas-ui), [mrdoob/three.js](https://github.com/mrdoob/three.js), [gokayfem/glsl-studies](https://github.com/gokayfem/glsl-studies), [xikhar/pixelcore](https://github.com/xikhar/pixelcore): reserve GPU/3D/shader work for a demonstrably useful interactive product or standalone visual. It is not justified on the current corporate pages.
+- [bas3line/ascii](https://github.com/bas3line/ascii), [lucasmarkes/hairline](https://github.com/lucasmarkes/hairline), [css-doodle/css-doodle](https://github.com/css-doodle/css-doodle): useful creative-art and pointer-response references, not default decorations for the current brand.
+- [rvanwijnen/spectral.js](https://github.com/rvanwijnen/spectral.js): relevant to a future pigment/color-mixing tool, not the present marketing site.
+- [originalankur/maptoposter](https://github.com/originalankur/maptoposter): relevant to a future GIS/map-poster generator or portfolio artefact; do not bundle its Python workflow into this static site.
+- [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy): reference for explaining complex engineering concepts with precise, inspectable diagrams. Prefer custom SVG/HTML diagrams first.
+- [gkurt/tegak](https://github.com/gkurt/tegak): repository README was unavailable (GitHub returned 404 during this review); no implementation or design assumptions are made from its name.
+
+### Practical interface rules
+- Align reading content and control labels to the left; preserve intentional editorial alignment only when it serves hierarchy.
+- Use one restrained icon grammar: the site's existing inline outline SVGs. Keep arrows as typographic direction cues, not a second icon pack; never substitute emoji for interface icons.
+- Real approved people, project names and evidence only. Do not invent testimonials, metrics, badges or photography.
+- Establish structure and spacing before selecting accent colors. Keep Obsidian/Stone/Terracotta as the system; semantic success/error states may use existing sage/terracotta tokens.
+- Prefer concise labels and short supporting copy. Let real names wrap; do not truncate identity-bearing content to force a one-line card title.
+- Use one primary surface treatment for comparable cards. Avoid nested-card stacks, ornamental status panels and repeated four-card grids where a list or editorial layout is clearer.
+- Avoid decorative gradients, glows, pointer rings and 3D tilt. Retain contrast overlays only when they make real photography/video captions legible.
+- Keep page theme-color/favicon metadata, keyboard-operable dialogs, visible focus, touch-sized controls and layouts that remain usable with the on-screen keyboard.
+- Format dates for people with readable locale-aware date/time formatting. Keep ISO timestamps for machine interchange and audit records.
+- Group controls only when their actions belong together. The public site has no customer settings area, so do not invent one.
+- Every interactive control needs hover, focus-visible, pressed, disabled, pending, success and error states as appropriate; state must never rely on color alone.
+
+### Micro-interaction policy
+- **Adopted:** arrow relay on action links; a drawn underline on navigation/text links; a plus-to-cross menu glyph driven by the existing `aria-expanded` state; a subtle selection lift on portfolio filters; a short `Sending… → Sent ✓` contact-submit confirmation; existing square-fill hover and card lift are retained.
+- **Already present:** sticky-header compression, menu open/close, quick-find keyboard navigation, portfolio pressed states, skeleton loading, pending/error/success feedback and reduced-motion support.
+- **Deliberately omitted:** letter-roll titles, cursor-following rings, hover tilt, swipe-only navigation and continuous decorative motion. They add distraction, pointer dependence or performance cost without helping the current user tasks.
+- Motion is progressive enhancement, uses the shared motion tokens, and must not block content, forms, keyboard operation or the reduced-motion experience.
+
+### Review sequence
+For each meaningful UI change: (1) identify the user task and existing contract; (2) inspect actual content and mobile layout; (3) define the visual change with tokens; (4) implement semantic HTML/CSS first; (5) review accessibility, keyboard, reduced motion and error/pending states; (6) check performance and responsive overflow; (7) run Hatchable validation and inspect the deployed result. A reviewer may reject an effect even when it is technically possible.

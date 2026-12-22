@@ -136,3 +136,7 @@ Not ready for public release until the owner:
 7. Confirms legal entity, registered/contact details, processors/subprocessors, DPAs, cross-border handling and asset provenance with evidence and qualified review.
 
 Customer accounts, per-user RLS, AI agents, payments, file uploads, external monitoring and 3D/WebGL remain future scope only when supported by a defined user journey and threat model.
+
+## Design reference integration
+
+The external design knowledge set and adoption decisions are recorded in `agents/DESIGN.md`. The implementation is intentionally native HTML/CSS/JavaScript on the existing Hatchable static-first architecture. Multi-pass review means distinct design, accessibility, motion/performance and architecture checks; do not create unbounded agent processes or introduce dependencies just to simulate an agent swarm. All edits remain subject to source review, dry-run validation and deployed regression checks.
