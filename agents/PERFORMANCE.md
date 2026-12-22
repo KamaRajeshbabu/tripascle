@@ -2,7 +2,7 @@
 
 **Project:** TRIPASCLE — People · Ideas · Impact  
 **Runtime:** Hatchable static hosting + V8 API handlers + PostgreSQL  
-**Baseline:** v34 before this pass; v35 added the performance features and v36 tightened cursor query predicates for index selection.
+**Baseline:** v40 is live; v41 adds the final keyboard-safe and owner-status feedback refinements. v35/v36 established the bounded list/query/index/RUM work.
 
 ## Product and workload profile
 
@@ -19,17 +19,18 @@ Optimise the real critical path: HTML/CSS delivery, hero and above-the-fold asse
 | Modern images | Existing wordmark and founder portrait are WebP; vector marks and the hero poster are SVG. | No new AVIF conversion: current files are already modern/lightweight, and conversion should be based on actual transfer-size wins. |
 | Below-the-fold media | Founder portrait is lazy-loaded and asynchronously decoded. | Above-the-fold wordmark remains eager. |
 | Third-party scripts | First-party scripts remain deferred; Cloudflare Turnstile is only injected asynchronously on forms when enabled. | No third-party player or analytics SDK added. |
-| Owner loading UI | Skeleton blocks appear while secure dashboard data is loading. | Reduced-motion preferences disable shimmer animation. |
+| Owner loading UI | Skeleton blocks appear while secure dashboard data is loading. | Flat surface + opacity pulse; no decorative gradient; reduced-motion disables the pulse. |
 | Duplicate GETs | Owner inbox GET requests are de-duplicated while in flight; concurrent dashboard refreshes share one load promise. | Non-GET mutations are never de-duplicated by this layer. |
 | Search input | Local quick-find input is debounced by 90 ms. | Its destinations are a small local list; no server autocomplete API is needed. |
 | API pagination | Enquiries and privacy requests use keyset cursors on (created_at, id), with bounded page sizes and a Load more control. | No OFFSET scans and no total-count query. |
-| N+1 removal | Privacy-request enrichment pages parent requests first, joins related enquiries set-wise, then aggregates them. | Selected columns are explicit; response remains bounded. |
+| N+1 removal | Privacy-request enrichment pages parent requests first, joins related enquiries set-wise, then aggregates them. Notification dispatch fetches referenced source records in at most two bounded queries for a five-job batch. | Selected columns are explicit; per-event email delivery and outbox state updates remain per-job because each delivery has an independent outcome. Backup/checksum and export-retention loops perform per-object storage I/O, not parent/child SQL lookups. |
 | Database indexes | Added composite indexes for admin sort cursors, case-insensitive email association, status-filtered privacy pages, date-first analytics and audit pagination. | Indexes correspond to actual predicates/orderings, not speculative columns. |
 | Independent API reads | Overview/readiness/inbox initial reads are requested in parallel. | Existing Promise.all pattern retained. |
 | Background work | Existing notification outbox and scheduler jobs remain the durable background-work path. | Hatchable exposes scheduler/cron rather than a general-purpose queue SDK. |
 | External-call timeout | Turnstile Siteverify requests now have an 8-second abort timeout. | Failure remains fail-closed; no form bypass on timeout. |
 | Real-user performance | A first-party PerformanceObserver script samples TTFB, LCP, CLS and an interaction-duration proxy. | Samples are reduced in the browser to daily page/metric/rating buckets; no visitor/session IDs, cookies, full IP or raw timing samples are stored. Do Not Track and preview traffic are excluded. |
 | Retention and backup | New daily aggregate table is included in database backups and pruned after 90 days. | This is operational aggregate data, not contact content. |
+| Low-change public config | `/api/public-config` returns only Turnstile enabled state and its public site key, cached for 60 seconds with 300 seconds stale-while-revalidate. | No secrets or private records are cacheable. Owner/admin APIs keep `no-store`. |
 
 ## Measurement semantics
 
@@ -48,7 +49,7 @@ The interaction delay proxy is deliberately labelled **INP proxy**, not official
 |---|---|
 | Redis cache | Not available as a Hatchable project service/SDK. Do not substitute per-isolate memory caching and call it Redis. Static HTML/CSS/media already use the edge CDN; database aggregates are small. Revisit only with real database latency evidence and a supported persistent cache. |
 | Brotli/Gzip | Compression negotiation is a hosting/CDN edge concern. No supported project-level setting was exposed in the source configuration. Verify actual `Content-Encoding` headers on the canonical host; never set `Content-Encoding` manually in application code. |
-| Browser cache TTLs | Static asset CDN is provided by Hatchable, but project-level immutable Cache-Control policy was not found. Verify response headers; configure at the host edge only when Hatchable exposes a supported setting. Private admin/data APIs remain `Cache-Control: no-store`. |
+| Browser cache TTLs | Static asset CDN is provided by Hatchable; immutable long-lived TTLs remain platform-controlled and unconfirmed. `/api/public-config` uses a deliberate 60-second public cache and 300-second stale-while-revalidate window. Private admin/data APIs remain `Cache-Control: no-store`. |
 | OpenTelemetry exporter | No OTLP endpoint, instrumentation package, collector or project trace configuration exists. Hatchable request/function logs remain the current diagnostic source. Do not claim distributed tracing until a real exporter/collector is configured. |
 | Database connection pooling | The Hatchable `db` SDK owns database connectivity. No raw pool object or pool-size control is exposed in project code. Avoid introducing direct PostgreSQL drivers. |
 | Server proximity / regions | Database and V8 placement are platform-managed; the project has no region-pinning control. Measure latency from real-user samples and raise placement needs with the hosting provider if evidence warrants it. |

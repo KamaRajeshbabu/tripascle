@@ -275,7 +275,8 @@
       content.append(el("h3", "", item.name || "Requester"));
       content.append(el("p", "", item.email || ""));
       if (item.details) content.append(el("p", "", item.details));
-      content.append(el("div", "admin-meta", "Current status: " + item.status));
+      const currentStatusText = el("div", "admin-meta", "Current status: " + item.status);
+      content.append(currentStatusText);
       if (item.identity_verified_at) {
         content.append(el("div", "admin-meta", "Identity verification acknowledged: " + new Date(item.identity_verified_at).toLocaleString()));
       }
@@ -442,12 +443,19 @@
             return;
           }
         }
+        const previousStatus = item.status;
+        const nextStatus = status.value;
         status.disabled = true;
+        status.setAttribute("aria-busy", "true");
+        currentStatusText.textContent = "Saving status: " + nextStatus + "…";
+        showMessage("Saving privacy request status…");
         try {
           const result = await request("/api/admin/privacy-requests/" + encodeURIComponent(item.id), {
             method: "PATCH",
-            body: JSON.stringify({ status: status.value, identityVerified, verificationMethod })
+            body: JSON.stringify({ status: nextStatus, identityVerified, verificationMethod })
           });
+          item.status = nextStatus;
+          currentStatusText.textContent = "Current status: " + nextStatus;
           if (result.redacted) {
             showMessage("Primary enquiry records removed (" + (result.deletedEnquiries || 0) + "); request redacted. Backup copies remain subject to scheduled expiry.");
           } else if (result.updatedEnquiries !== undefined) {
@@ -457,10 +465,13 @@
           }
           await load();
         } catch (error) {
+          item.status = previousStatus;
+          status.value = previousStatus;
+          currentStatusText.textContent = "Current status: " + previousStatus;
           showMessage(error.message, true);
-          status.value = item.status;
         } finally {
           status.disabled = false;
+          status.removeAttribute("aria-busy");
         }
       });
       actions.append(status);

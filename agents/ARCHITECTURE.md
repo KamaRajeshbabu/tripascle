@@ -97,7 +97,8 @@ See `agents/PERFORMANCE.md` for the full performance decision matrix and platfor
 - Existing assets already use WebP for raster wordmark/portrait and SVG for vector marks/poster. Below-fold founder imagery is lazy-loaded with async decoding; above-fold identity remains eager.
 - The owner inbox uses request de-duplication, parallel independent data reads, bounded keyset pagination and set-based privacy-request joins. The UI uses native DOM updates and page-specific scripts; it does not carry a React reconciliation/runtime cost.
 - A first-party, privacy-reduced Web Vitals collector aggregates daily LCP/CLS/TTFB and an explicitly labelled interaction-duration proxy. Do Not Track and preview traffic are excluded. Aggregate metrics are backed up and pruned after 90 days.
-- The existing notification outbox + scheduler remains the durable async-work pattern. Turnstile Siteverify is bounded by an 8-second request timeout.
+- The existing notification outbox + scheduler remains the durable async-work pattern. Each five-job dispatch batch reads contact and privacy source records with at most two set-based queries; delivery and state transitions remain isolated per job. Turnstile Siteverify is bounded by an 8-second request timeout.
+- The public Turnstile configuration response caches only its enabled flag and public site key for 60 seconds, with a 300-second stale-while-revalidate window. Owner and personal-data APIs remain non-cacheable.
 - Brotli/Gzip negotiation, immutable CDN TTLs, Redis, OpenTelemetry exporters, DB pool sizes, region placement and app replica counts are hosting/provider-managed or not exposed by this project. Do not claim they are enabled without response-header/provider evidence.
 
 ## UI system and interactions
@@ -106,7 +107,7 @@ See `agents/PERFORMANCE.md` for the full performance decision matrix and platfor
 - Shared corner tokens: responsive 24–36px cards, 20–30px panels, 18px subpanels, 16px fields, 999px pills, responsive 24–32px dialogs.
 - Shared motion tokens: 140ms fast, 220ms base, 650ms section reveal; consistent easing and stagger tokens; reduced-motion rules disable transitions and smooth scrolling.
 - Desktop header shrinks 76px to 68px; mobile 68px to 64px. Existing mobile navigation, portfolio stage filters and quick-navigation dialog remain native/keyboard-operable.
-- Frequent controls aim for 44px targets where practical. No floating search pill, long-press shortcuts, swipe-back interception, swipe-only tabs or 3D/WebGL are justified by current journeys.
+- Frequent controls aim for 44px targets where practical. Quick-find uses the dynamic viewport and safe-area padding so its results remain usable when a mobile keyboard is open. SVG brand-mark favicon and theme-color metadata are used consistently, including the admin shell and 404 page. No floating search pill, long-press shortcuts, swipe-back interception, swipe-only tabs or 3D/WebGL are justified by current journeys.
 
 ## Security controls and limitations
 

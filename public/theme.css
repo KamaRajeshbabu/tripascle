@@ -677,5 +677,30 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .work-card h3,.venture-card h3,.exploration-ledger-card h3{overflow-wrap:anywhere}
 .button:active,.admin-button:active,.command-trigger:active,.menu-toggle:active{transform:scale(.985)}
 @media(prefers-reduced-motion:reduce){
-  .nav-link::after,.nav-action .arrow,.button .arrow,.menu-toggle .menu-line,.stage-filter button{transition:none}
+  .nav-link::after,.text-link::after,.nav-action .arrow,.button .arrow,.menu-toggle .menu-line,.stage-filter button{transition:none}
 }
+
+/* Keep the command palette inside the mobile visual viewport when the keyboard opens. */
+.command-dialog[open]{
+  display:flex;
+  flex-direction:column;
+  max-height:min(78vh,680px);
+  max-height:min(78dvh,680px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.command-dialog[open] .command-items{
+  flex:1 1 auto;
+  min-height:0;
+  max-height:min(46vh,400px);
+  max-height:min(46dvh,400px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+}
+.command-dialog[open] .command-search,
+.command-dialog[open] .command-dialog-foot{flex:0 0 auto}
+.command-search{scroll-margin-block:12px 24px}
+input,select,textarea{scroll-margin-block:96px 24px}
+html{scroll-padding-bottom:env(safe-area-inset-bottom,0px)}
+.admin-card h3{overflow-wrap:anywhere}
+.work-card h3,.venture-card h3,.exploration-ledger-card h3{text-wrap:balance}
+

@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0A0B0D">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; upgrade-insecure-requests">
+  <link rel="icon" href="/brand-mark.svg" type="image/svg+xml">
   <meta name="referrer" content="no-referrer">
   <title>Owner Inbox — TRIPASCLE</title>
   <link rel="stylesheet" href="/theme.css"><script src="/admin.js" defer></script>
@@ -54,10 +55,10 @@
     .admin-loading{padding:22px;border:1px solid var(--border-hairline);border-radius:var(--radius-card);background:var(--bg-surface-1)}
     .admin-skeleton-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:14px 0}
     .admin-skeleton-stack{display:grid;gap:8px;margin:12px 0}
-    .admin-skeleton-block{display:block;min-height:78px;border:1px solid var(--border-hairline);border-radius:var(--radius-subpanel);background:linear-gradient(100deg,rgba(255,255,255,.035) 20%,rgba(255,255,255,.09) 38%,rgba(255,255,255,.035) 56%);background-size:220% 100%;animation:admin-shimmer 1.45s ease-in-out infinite}
+    .admin-skeleton-block{display:block;min-height:78px;border:1px solid var(--border-hairline);border-radius:var(--radius-subpanel);background:var(--bg-hover);animation:admin-pulse 1.4s ease-in-out infinite}
     .admin-skeleton-stack .admin-skeleton-block{min-height:58px}
     .admin-load-more{width:100%;min-height:48px}
-    @keyframes admin-shimmer{to{background-position-x:-220%}}
+    @keyframes admin-pulse{50%{opacity:.58}}
     @media(max-width:800px){.admin-skeleton-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
     @media(prefers-reduced-motion:reduce){.admin-skeleton-block{animation:none}}
   </style>
