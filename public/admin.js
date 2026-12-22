@@ -209,19 +209,26 @@
       const actions = el("div", "admin-card-actions");
       const status = selectOptions([["new", "New"], ["in_progress", "In progress"], ["resolved", "Resolved"]], item.status, "Enquiry status");
       status.addEventListener("change", async () => {
+        const previousStatus = item.status;
+        const nextStatus = status.value;
+        item.status = nextStatus;
         status.disabled = true;
+        status.setAttribute("aria-busy", "true");
+        showMessage("Saving enquiry status…");
         try {
           await request("/api/admin/inquiries/" + encodeURIComponent(item.id), {
             method: "PATCH",
-            body: JSON.stringify({ status: status.value })
+            body: JSON.stringify({ status: nextStatus })
           });
           showMessage("Enquiry status updated.");
           await load();
         } catch (error) {
+          item.status = previousStatus;
+          status.value = previousStatus;
           showMessage(error.message, true);
-          status.value = item.status;
         } finally {
           status.disabled = false;
+          status.removeAttribute("aria-busy");
         }
       });
 

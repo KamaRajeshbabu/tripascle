@@ -166,8 +166,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 .work-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
 .work-card{min-height:260px;background:#e6e0d3;border:1px solid rgba(23,51,45,.08);padding:25px;display:flex;flex-direction:column;justify-content:space-between;transition:transform var(--motion-fast) var(--motion-ease),background var(--motion-fast) var(--motion-ease)}
 .work-card:hover{transform:translateY(-3px);background:#fbf9f3}
-.work-card:nth-child(3n+1){background:#17332d;color:var(--paper)}
-.work-card:nth-child(3n+1) .eyebrow,.work-card:nth-child(3n+1) .card-foot{color:#c6d0c8}
+.work-card{background:#e6e0d3;color:var(--ink)}
+.work-card .eyebrow,.work-card .card-foot{color:#59675f}
 .work-card .card-head{display:flex;justify-content:space-between;gap:18px}
 .work-card .code{font:10px var(--mono);color:var(--accent)}
 .work-card h3{font-size:clamp(1.9rem,3.2vw,3rem);font-weight:600;letter-spacing:-.07em;line-height:1;margin:34px 0 12px}
@@ -284,7 +284,7 @@ p,.copy,.lead,.intro-body p,.contact-aside p{color:var(--text-secondary)}
 .brand img{max-height:32px}
 .menu-toggle,.mobile-menu{background:var(--bg-surface-1);border-color:var(--border-hairline);color:var(--text-primary)}
 .menu-toggle{width:44px;height:44px;min-width:44px;min-height:44px}
-.mobile-menu{top:100%}
+.mobile-menu{top:100%;max-height:calc(100vh - 88px);max-height:calc(100dvh - 88px);overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 .mobile-menu a{color:var(--text-primary);border-color:var(--border-hairline)}
 .button{background:var(--accent-terracotta);border-color:var(--accent-terracotta);color:#0A0B0D;border-radius:var(--radius-control);font-weight:600;transition:transform var(--motion-fast) var(--motion-ease),background var(--motion-fast) var(--motion-ease)}
 .button:hover{background:#EB8059;border-color:#EB8059;color:#0A0B0D;transform:translateY(-1px)}
@@ -342,8 +342,8 @@ p,.copy,.lead,.intro-body p,.contact-aside p{color:var(--text-secondary)}
 .page-hero{border-bottom:1px solid var(--border-hairline)}
 .page-hero .lead{color:var(--text-secondary)}
 .founder-photo{background:var(--bg-surface-1);border:1px solid var(--border-hairline);border-radius:var(--radius-card);overflow:hidden}
-.founder-photo:after{background:linear-gradient(180deg,transparent 42%,rgba(10,11,13,.84))}
-.founder-photo-note{color:var(--text-primary)}
+.founder-photo:after{background:none}
+.founder-photo-note{color:var(--text-primary);background:var(--bg-surface-1);padding:12px 16px}
 .founder-copy h2 em,.founder-copy .role{color:var(--accent-terracotta)}
 .founder-facts span{border-color:var(--border-hairline);color:var(--text-secondary);border-radius:var(--radius-control)}
 .team-grid,.principles{background:transparent;gap:8px}
@@ -533,7 +533,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .hero-blueprint .hero-art{min-height:450px;overflow:hidden}
 .hero-blueprint .art-core{width:min(26vw,300px)}
 .hero-blueprint .hero-stamp{top:4%;right:4%;width:82px;height:82px}
-.command-dialog{max-height:min(78vh,680px);margin:auto}
+.command-dialog{max-height:min(78vh,680px);max-height:min(78dvh,680px);margin:auto;overflow-y:auto;overscroll-behavior:contain}
 .command-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px 10px;color:var(--text-muted);font:9px var(--font-mono,monospace);letter-spacing:.1em;text-transform:uppercase}
 .command-dialog-head kbd{padding:3px 6px;border:1px solid var(--border-hairline);border-radius:6px;color:var(--text-secondary);font:9px var(--font-mono,monospace)}
 .command-search{min-height:58px;padding:14px 20px;font-size:16px}
@@ -638,7 +638,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 }
 .hero-video-shade{
   position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(180deg,rgba(10,11,13,.04) 38%,rgba(10,11,13,.2) 64%,rgba(10,11,13,.76) 100%);
+  background:rgba(10,11,13,.46);
 }
 .hero-video-caption{
   position:absolute;left:16px;right:16px;bottom:14px;

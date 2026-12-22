@@ -110,3 +110,16 @@ These repositories are a reviewed knowledge set, not a package list. Use their p
 
 ### Review sequence
 For each meaningful UI change: (1) identify the user task and existing contract; (2) inspect actual content and mobile layout; (3) define the visual change with tokens; (4) implement semantic HTML/CSS first; (5) review accessibility, keyboard, reduced motion and error/pending states; (6) check performance and responsive overflow; (7) run Hatchable validation and inspect the deployed result. A reviewer may reject an effect even when it is technically possible.
+
+### Quality workstreams and acceptance gates
+Treat the following as specialist review roles, not claims that independent persistent employees or external Claude/Cursor agents have been provisioned:
+- **Design systems lead:** left alignment, concise copy, consistent spacing, one card treatment, restrained colour, short titles where they fit and natural wrapping for proper names.
+- **Frontend interaction engineer:** one SVG icon grammar, real accessible labels, pressed/pending/success/error states, safe optimistic updates with rollback, no pointer-only affordances.
+- **Responsive/accessibility engineer:** dynamic viewport sizing, safe-area padding, keyboard-safe dialogs/menus, focus visibility, reduced motion and usable mobile layouts.
+- **Content/brand steward:** only verified people, product names and approved photography; consistent image crop; existing brand-mark SVG for favicon; never invent team members or testimonials.
+- **Data/performance engineer:** cache only low-volatility public data; never cache admin or personal data; inspect query plans and indexes against real predicates/order; eliminate per-row relational lookups and select only needed columns.
+- **QA/release engineer:** validate source diffs, dry-run, test positive and negative API access, confirm rollback paths, inspect logs and record what was not tested.
+
+**Current implementation evidence:** the public site uses the same SVG brand-mark favicon and inline outline SVG icon language; the founder portrait is the only content photo and is already lazy-loaded; theme-color metadata exists on the main pages; admin timestamps use locale-aware human formatting; public config now has a short 60-second cache with 5-minute stale-while-revalidate; admin enquiry status has optimistic feedback and rollback; portfolio work cards share one surface treatment; mobile menu and command dialog use dynamic viewport limits and safe-area padding. Database indexes are recorded in migration 0006. The privacy-request list uses page-first set-based joins, not a per-parent enquiry query. The telemetry endpoint batches its metric upserts into one SQL statement.
+
+**Applicability decisions:** the marketing site has no customer settings screen, so “group settings” is not a current task; do not invent one. There are no staff portraits or team biographies to add beyond verified approved assets. Keep short headings concise, but do not force proper names into one line or clip them; names must wrap naturally. The “status bar” requirement is covered by browser theme-colour metadata and the platform status area; do not imitate a mobile OS status bar inside a website.
