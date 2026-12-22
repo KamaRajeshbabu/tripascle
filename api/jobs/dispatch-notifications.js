@@ -42,6 +42,32 @@ export default async function (req, res) {
   let retried = 0;
   let failed = 0;
 
+  // Fetch all source records in two bounded queries instead of one read per queued job.
+  const contactIds = claimed.rows
+    .filter(job => job.event_type === "contact_inquiry")
+    .map(job => job.event_id);
+  const privacyIds = claimed.rows
+    .filter(job => job.event_type === "privacy_request")
+    .map(job => job.event_id);
+
+  const [contactSources, privacySources] = await Promise.all([
+    contactIds.length
+      ? db.query(
+          "SELECT id, name, email, organization, interest, created_at FROM contact_inquiries WHERE id = ANY($1::text[])",
+          [contactIds]
+        )
+      : Promise.resolve({ rows: [] }),
+    privacyIds.length
+      ? db.query(
+          "SELECT id, name, email, request_type, created_at FROM privacy_requests WHERE id = ANY($1::text[])",
+          [privacyIds]
+        )
+      : Promise.resolve({ rows: [] })
+  ]);
+
+  const contactsById = new Map((contactSources.rows || []).map(row => [row.id, row]));
+  const privacyById = new Map((privacySources.rows || []).map(row => [row.id, row]));
+
   for (const job of claimed.rows) {
     try {
       let subject = "";
@@ -49,11 +75,7 @@ export default async function (req, res) {
       let htmlBody = "";
 
       if (job.event_type === "contact_inquiry") {
-        const result = await db.query(
-          "SELECT id, name, email, organization, interest, created_at FROM contact_inquiries WHERE id = $1 LIMIT 1",
-          [job.event_id]
-        );
-        const row = result.rows[0];
+        const row = contactsById.get(job.event_id);
         if (!row) {
           await markSkipped(job.id, "source_record_missing");
           skipped += 1;
@@ -79,11 +101,7 @@ export default async function (req, res) {
           "<br><strong>Interest:</strong> " + escapeHtml(row.interest) +
           "</p><p>Open the authenticated owner inbox to review the message.</p>";
       } else if (job.event_type === "privacy_request") {
-        const result = await db.query(
-          "SELECT id, name, email, request_type, created_at FROM privacy_requests WHERE id = $1 LIMIT 1",
-          [job.event_id]
-        );
-        const row = result.rows[0];
+        const row = privacyById.get(job.event_id);
         if (!row) {
           await markSkipped(job.id, "source_record_missing");
           skipped += 1;
