@@ -89,6 +89,62 @@
       else submit.textContent = label;
     };
     let sentResetTimer = 0;
+    const validationFields = Array.from(form.querySelectorAll("[data-live-validate]"));
+    const validationCallbacks = [];
+    const clearValidationFeedback = [];
+
+    validationFields.forEach(field => {
+      const wrapper = field.closest(".field");
+      if (!wrapper || !field.id) return;
+      const hint = document.createElement("small");
+      hint.className = "field-feedback";
+      hint.id = field.id + "-feedback";
+      hint.setAttribute("aria-live", "off");
+      const describedBy = (field.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+      describedBy.push(hint.id);
+      field.setAttribute("aria-describedby", Array.from(new Set(describedBy)).join(" "));
+      wrapper.append(hint);
+
+      let touched = false;
+      const renderFeedback = force => {
+        if (force) touched = true;
+        if (!touched) return;
+        const validity = field.validity;
+        const trimmedMissing = field.required && !field.value.trim();
+        const messageTooShort = field.name === "message" && field.value.trim().length < field.minLength;
+        const invalid = !validity.valid || trimmedMissing || messageTooShort;
+        wrapper.classList.toggle("has-invalid", invalid);
+        wrapper.classList.toggle("has-valid", !invalid && Boolean(field.value.trim()));
+        if (invalid) {
+          field.setAttribute("aria-invalid", "true");
+          if (trimmedMissing || validity.valueMissing) hint.textContent = "Enter a non-empty value.";
+          else if (validity.typeMismatch) hint.textContent = "Enter a valid email address.";
+          else if (validity.tooShort || messageTooShort) hint.textContent = "Add at least " + field.minLength + " meaningful characters.";
+          else hint.textContent = field.validationMessage || "Check this value.";
+        } else {
+          field.setAttribute("aria-invalid", "false");
+          hint.textContent = field.name === "email"
+            ? "Email format looks good."
+            : field.name === "message"
+              ? "Message length is sufficient."
+              : field.name === "interest"
+                ? "Area selected."
+                : "Name entered.";
+        }
+      };
+      const validateNow = () => renderFeedback(true);
+      field.addEventListener("blur", validateNow);
+      field.addEventListener("input", () => renderFeedback(false));
+      field.addEventListener("change", validateNow);
+      validationCallbacks.push(validateNow);
+      clearValidationFeedback.push(() => {
+        touched = false;
+        wrapper.classList.remove("has-invalid", "has-valid");
+        field.removeAttribute("aria-invalid");
+        hint.textContent = "";
+      });
+    });
+
     const topic = new URLSearchParams(location.search).get("topic");
     let idempotencyKey = makeIdempotencyKey();
     if (topic === "akshara" && form.elements.interest) {
@@ -97,7 +153,7 @@
 
     form.addEventListener("submit", async event => {
       event.preventDefault();
-      if (!form.reportValidity()) return;
+      if (!form.reportValidity()) { validationCallbacks.forEach(validate => validate()); return; }
       if (!idempotencyKey) {
         feedback.textContent = "This browser cannot create a secure submission key. Please use an up-to-date browser over HTTPS.";
         feedback.className = "form-feedback error";
@@ -130,6 +186,7 @@
         const result = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(result.error || "Your enquiry could not be sent. Please retry.");
         form.reset();
+        clearValidationFeedback.forEach(clear => clear());
         window.tripascleTurnstileReset?.(form);
         idempotencyKey = makeIdempotencyKey();
         feedback.textContent = "Your enquiry has been received. Reference: " + result.reference + ".";

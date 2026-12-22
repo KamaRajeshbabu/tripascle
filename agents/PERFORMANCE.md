@@ -74,3 +74,4 @@ The interaction delay proxy is deliberately labelled **INP proxy**, not official
 - Never cache private enquiries, privacy requests, admin data or signed backup URLs in a shared cache.
 - Maintain the existing no-store headers on owner APIs.
 - Keep production form protection fail-closed while Turnstile credentials remain unconfigured.
+- Micro-interactions must use existing CSS and browser-native validation; do not add animation libraries for one-off effects. Keep motion to opacity/transform, honour `prefers-reduced-motion`, and do not use timers to simulate progress when no work is occurring.

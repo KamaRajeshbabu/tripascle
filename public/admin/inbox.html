@@ -60,7 +60,17 @@
     .admin-load-more{width:100%;min-height:48px}
     @keyframes admin-pulse{50%{opacity:.58}}
     @media(max-width:800px){.admin-skeleton-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(prefers-reduced-motion:reduce){.admin-skeleton-block{animation:none}}
+    .admin-loading{opacity:1;transform:translateY(0);transition:opacity 180ms ease,transform 180ms ease}
+    .admin-loading.is-exiting{opacity:0;transform:translateY(-5px);pointer-events:none}
+    .admin-loading[aria-busy="false"] .admin-skeleton-block{animation:none}
+    .admin-app-entering{opacity:0;transform:translateY(8px);transition:opacity 220ms ease,transform 220ms ease}
+    .admin-app-entering.admin-app-entered{opacity:1;transform:none}
+    .admin-empty{animation:admin-empty-enter 220ms ease both}
+    @keyframes admin-empty-enter{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+    .admin-load-error{display:grid;gap:10px;justify-items:start;margin-top:12px;padding-top:12px;border-top:1px solid var(--border-hairline)}
+    .admin-load-error p{margin:0;color:var(--text-secondary);font-size:13px}
+    .admin-load-error[hidden]{display:none!important}
+    @media(prefers-reduced-motion:reduce){.admin-skeleton-block,.admin-empty{animation:none}.admin-loading,.admin-app-entering{transition:none;opacity:1;transform:none}}
   </style>
 </head>
 <body>
@@ -79,6 +89,7 @@
       <div class="admin-skeleton-grid" aria-hidden="true"><i class="admin-skeleton-block"></i><i class="admin-skeleton-block"></i><i class="admin-skeleton-block"></i><i class="admin-skeleton-block"></i></div>
       <div class="admin-skeleton-stack" aria-hidden="true"><i class="admin-skeleton-block"></i><i class="admin-skeleton-block"></i><i class="admin-skeleton-block"></i></div>
       <span class="admin-meta">Checking secure data access and loading the owner workspace…</span>
+      <div class="admin-load-error" id="admin-load-error" hidden><p id="admin-load-error-message">Owner data could not be loaded.</p><button class="admin-button" id="admin-retry-button" type="button">Try again</button></div>
     </section>
     <section class="admin-login admin-hidden" id="admin-login">
       <div class="eyebrow">Authentication required</div><h2 style="font-size:25px;letter-spacing:-.05em">Sign in with the TRIPASCLE project owner account.</h2>

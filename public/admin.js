@@ -12,6 +12,9 @@
   const readinessSummary = document.getElementById("readiness-summary");
   const readinessStatus = document.getElementById("readiness-status");
   const readinessList = document.getElementById("readiness-list");
+  const loadErrorPanel = document.getElementById("admin-load-error");
+  const loadErrorMessage = document.getElementById("admin-load-error-message");
+  const retryButton = document.getElementById("admin-retry-button");
 
   let state = { inquiries: [], privacy: [], overview: null, readiness: null, inquiryCursor: null, privacyCursor: null, inquiryLoadingMore: false, privacyLoadingMore: false };
   const inFlightGets = new Map();
@@ -69,9 +72,12 @@
   async function load() {
     if (loadPromise) return loadPromise;
     loadPromise = (async () => {
-      if (loadingPanel) {
+      const initialLoad = app.classList.contains("admin-hidden");
+      if (loadingPanel && initialLoad) {
         loadingPanel.hidden = false;
+        loadingPanel.classList.remove("is-exiting");
         loadingPanel.setAttribute("aria-busy", "true");
+        if (loadErrorPanel) loadErrorPanel.hidden = true;
       }
       showMessage("Loading secure operations data…");
       try {
@@ -87,8 +93,14 @@
         state.inquiryCursor = results[1].nextCursor || null;
         state.privacyCursor = results[2].nextCursor || null;
         state.readiness = results[3];
+        const firstReveal = app.classList.contains("admin-hidden");
         loginPanel.classList.add("admin-hidden");
         app.classList.remove("admin-hidden");
+        if (firstReveal) {
+          app.classList.add("admin-app-entering");
+          void app.offsetWidth;
+          requestAnimationFrame(() => app.classList.add("admin-app-entered"));
+        }
         renderStats();
         renderInquiries();
         renderPrivacy();
@@ -96,11 +108,24 @@
         renderAnalytics();
         showMessage(state.inquiries.length + " enquiries loaded · " + state.privacy.length + " privacy requests loaded.");
       } catch (error) {
-        showMessage(error.message || "Could not load the owner inbox.", true);
+        const detail = error.message || "Could not load the owner inbox.";
+        showMessage(detail, true);
+        if (loadingPanel && app.classList.contains("admin-hidden") && loginPanel.classList.contains("admin-hidden")) {
+          if (loadErrorMessage) loadErrorMessage.textContent = detail;
+          if (loadErrorPanel) loadErrorPanel.hidden = false;
+        }
       } finally {
         if (loadingPanel) {
-          loadingPanel.hidden = true;
           loadingPanel.setAttribute("aria-busy", "false");
+          if (!loadingPanel.hidden && !app.classList.contains("admin-hidden")) {
+            loadingPanel.classList.add("is-exiting");
+            window.setTimeout(() => {
+              loadingPanel.hidden = true;
+              loadingPanel.classList.remove("is-exiting");
+            }, 190);
+          } else if (!loginPanel.classList.contains("admin-hidden")) {
+            loadingPanel.hidden = true;
+          }
         }
       }
     })();
@@ -663,5 +688,6 @@
   });
 
   document.getElementById("refresh-button").addEventListener("click", load);
+  if (retryButton) retryButton.addEventListener("click", load);
   load();
 })();

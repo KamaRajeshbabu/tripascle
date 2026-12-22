@@ -357,6 +357,14 @@ p,.copy,.lead,.intro-body p,.contact-aside p{color:var(--text-secondary)}
 .field label{color:var(--text-secondary)}
 .field input,.field select,.field textarea{border:1px solid var(--border-hairline);border-radius:var(--radius-field);background:var(--bg-surface-2);color:var(--text-primary);padding:12px 14px;min-height:44px}
 .field textarea{min-height:132px}
+.field-feedback{display:block;min-height:14px;color:var(--text-muted);font-size:11px;line-height:1.35;letter-spacing:0}
+.field-feedback:empty{display:none}
+.field.has-invalid input,.field.has-invalid select,.field.has-invalid textarea{border-color:#E58A78}
+.field.has-valid input,.field.has-valid select,.field.has-valid textarea{border-color:rgba(122,154,139,.72)}
+.button[aria-busy="true"]{cursor:progress;transform:none}
+.button[aria-busy="true"]::after{content:"";display:inline-block;width:13px;height:13px;flex:0 0 13px;border:1.5px solid currentColor;border-top-color:transparent;border-radius:50%;animation:tripascle-button-spin .72s linear infinite}
+@keyframes tripascle-button-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.button[aria-busy="true"]::after{animation:none;border-top-color:currentColor}}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--accent-terracotta);outline:2px solid rgba(224,109,68,.28);outline-offset:1px}
 .field input::placeholder,.field textarea::placeholder{color:#A0A3AB;opacity:1}
 .field select option{background:var(--bg-surface-2);color:var(--text-primary)}
