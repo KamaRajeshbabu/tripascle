@@ -662,6 +662,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .nav-link{position:relative}
 .nav-link::after{content:"";position:absolute;left:0;right:0;bottom:5px;height:1px;background:var(--accent-terracotta);transform:scaleX(0);transform-origin:left;transition:transform var(--motion-base) var(--motion-ease)}
 .nav-link:hover::after,.nav-link:focus-visible::after,.nav-link[aria-current="page"]::after{transform:scaleX(1)}
+.text-link{position:relative;border-bottom-color:transparent}
+.text-link::after{content:"";position:absolute;left:0;right:0;bottom:5px;height:1px;background:var(--border-active);transform:scaleX(0);transform-origin:left;transition:transform var(--motion-base) var(--motion-ease)}
+.text-link:hover::after,.text-link:focus-visible::after{transform:scaleX(1)}
 .nav-action .arrow,.button .arrow{display:inline-block;transition:transform var(--motion-fast) var(--motion-ease)}
 .nav-action:hover .arrow,.button:hover .arrow,.nav-action:focus-visible .arrow,.button:focus-visible .arrow{transform:translate(3px,-2px)}
 .menu-toggle .menu-line{transform-origin:12px 12px;transition:transform var(--motion-base) var(--motion-ease)}
